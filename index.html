@@ -368,21 +368,19 @@ supabaseClient.auth.getSession().then(({ data }) => {
   <button class="btn secondary" onclick="showAuth('signup')">Зарегистрироваться</button>
 </div>
 <script>
+const supabaseClient = window.supabase.createClient(
+  'https://ttqddxooobhhlpuuwgga.supabase.co',
+  'sb_publishable_zz_sIZa7vaCbrQkt5Gpo4A_S2N-0K_u'
+);
+
+let authMode = 'login';
+
 function showAuth(mode) {
-  const landing = document.getElementById('landing');
-  const authBox = document.getElementById('authBox');
-
-  if (!landing || !authBox) {
-    alert('Не найдена форма входа. Проверь HTML.');
-    return;
-  }
-
-  landing.style.display = 'none';
-  authBox.style.display = 'block';
-
+  authMode = mode;
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('authBox').style.display = 'block';
   document.getElementById('authTitle').textContent =
     mode === 'signup' ? 'Регистрация' : 'Войти';
-
   document.getElementById('authMessage').textContent = '';
 }
 
@@ -390,6 +388,50 @@ function backToLanding() {
   document.getElementById('authBox').style.display = 'none';
   document.getElementById('landing').style.display = 'block';
 }
+
+function enterSocialApp() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('authBox').style.display = 'none';
+  document.getElementById('socialApp').style.display = 'block';
+}
+
+async function submitAuth() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const message = document.getElementById('authMessage');
+
+  if (!email || !password) {
+    message.textContent = 'Заполни почту и пароль.';
+    return;
+  }
+
+  message.textContent = 'Подожди...';
+
+  const result = authMode === 'signup'
+    ? await supabaseClient.auth.signUp({ email, password })
+    : await supabaseClient.auth.signInWithPassword({ email, password });
+
+  if (result.error) {
+    message.textContent = result.error.message;
+    return;
+  }
+
+  if (authMode === 'signup' && !result.data.session) {
+    message.textContent = 'Проверь почту и подтверди регистрацию!';
+    return;
+  }
+
+  enterSocialApp();
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) enterSocialApp();
+});
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  if (data.session) enterSocialApp();
+});
+</script>
 </script>
 </body>
 </html>
