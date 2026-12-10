@@ -367,5 +367,29 @@ supabaseClient.auth.getSession().then(({ data }) => {
   <button class="btn" onclick="showAuth('login')">Войти</button>
   <button class="btn secondary" onclick="showAuth('signup')">Зарегистрироваться</button>
 </div>
+<script>
+function showAuth(mode) {
+  const landing = document.getElementById('landing');
+  const authBox = document.getElementById('authBox');
+
+  if (!landing || !authBox) {
+    alert('Не найдена форма входа. Проверь HTML.');
+    return;
+  }
+
+  landing.style.display = 'none';
+  authBox.style.display = 'block';
+
+  document.getElementById('authTitle').textContent =
+    mode === 'signup' ? 'Регистрация' : 'Войти';
+
+  document.getElementById('authMessage').textContent = '';
+}
+
+function backToLanding() {
+  document.getElementById('authBox').style.display = 'none';
+  document.getElementById('landing').style.display = 'block';
+}
+</script>
 </body>
 </html>
