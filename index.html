@@ -4,1326 +4,940 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Imatvey.com</title>
-
+<title>Imatvey.com — Your world. Your people.</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --purple:#6842a0;
-  --blue:#39b6d9;
-  --pink:#ff8fbe;
-  --yellow:#ffe36e;
-  --orange:#ff8b38;
-  --ink:#26364d;
-  --panel:#fff;
-  --border:#d7c8f2;
+:root{
+  --purple:#7650c9;
+  --pink:#ff80b5;
+  --blue:#65c8ed;
+  --dark:#28213d;
+  --muted:#817b91;
+  --bg:#f7f4ff;
+  --card:#fff;
+  --line:#eee8fa;
+  --shadow:0 8px 30px #49316b12;
 }
-
-* { box-sizing:border-box; }
-
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
-  min-height:100vh;
-  color:var(--ink);
-  font:15px/1.5 "Trebuchet MS",Arial,sans-serif;
-  background:linear-gradient(135deg,#d9c7ff,#b9eaff,#ffc8e7);
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
 }
-
-button,input,textarea { font:inherit; }
-button { cursor:pointer; }
-
-.landing,.auth-screen {
-  min-height:100vh;
-  padding:35px 16px;
-  text-align:center;
-  background:linear-gradient(135deg,#d9c7ff,#b9eaff,#ffc8e7);
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--purple)}
+.topbar{
+  height:68px;background:white;display:flex;align-items:center;
+  justify-content:space-between;padding:0 5%;position:sticky;top:0;
+  z-index:10;box-shadow:0 2px 15px #49316b0b;
 }
-
-.landing-content {
-  max-width:750px;
-  margin:65px auto;
+.logo{font-size:25px;font-weight:900;color:var(--purple);text-decoration:none}
+.logo span{color:var(--pink)}
+.top-user{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:42px;height:42px;border-radius:50%;object-fit:cover;
+  background:linear-gradient(135deg,#d9c7ff,#ffc8e7);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
 }
-
-.landing h1 {
-  font-size:clamp(43px,8vw,78px);
-  color:#58358d;
-  text-shadow:3px 4px white;
-  margin:0;
+.btn{
+  border:0;border-radius:13px;padding:12px 19px;
+  background:var(--purple);color:white;font-weight:700;
 }
-
-.landing h2 { color:#45336f; }
-
-.stickers {
-  font-size:55px;
-  margin:35px 0;
+.btn:hover{filter:brightness(1.06)}
+.btn.pink{background:var(--pink);color:#542b55}
+.btn.light{background:#f0eaff;color:var(--purple)}
+.btn.blue{background:var(--blue);color:#193d50}
+.btn.small{padding:8px 12px;font-size:13px}
+.btn.danger{background:#ffe5ec;color:#b33d62}
+.landing{
+  min-height:100vh;padding:50px 20px;display:flex;align-items:center;
+  justify-content:center;text-align:center;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#dacbff,#b9edff,#ffd0e8);
 }
-
-.auth-card {
-  max-width:430px;
-  margin:55px auto;
-  padding:30px;
-  background:white;
-  border-radius:25px;
-  box-shadow:0 10px 35px #6545a533;
+.landing-inner{max-width:760px;position:relative;z-index:1}
+.landing h1{
+  font-size:clamp(48px,10vw,90px);margin:0;color:#603a9e;
+  text-shadow:4px 5px white;
 }
-
-.auth-card h1 { color:var(--purple); }
-
-input,textarea {
-  width:100%;
-  border:2px solid #d9c9ed;
-  border-radius:10px;
-  padding:12px;
-  margin:6px 0 13px;
-  background:white;
-  color:var(--ink);
+.landing h2{font-size:clamp(20px,4vw,30px);color:#49366c}
+.landing p{font-size:18px;line-height:1.6}
+.stickers{font-size:48px;margin:28px 0;letter-spacing:8px}
+.landing-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.landing-buttons button{font-size:16px;padding:15px 25px}
+.decoration{position:absolute;font-size:45px;opacity:.65}
+.d1{top:12%;left:8%}.d2{top:25%;right:9%}
+.d3{bottom:15%;left:12%}.d4{bottom:12%;right:12%}
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:linear-gradient(135deg,#e1d4ff,#c8efff,#ffdaeb);
 }
-
-textarea { min-height:100px; resize:vertical; }
-
-.btn {
-  background:var(--orange);
-  color:white;
-  border:0;
-  border-radius:10px;
-  padding:11px 17px;
-  font-weight:900;
-  box-shadow:0 3px 0 #d9661d;
-  margin:3px;
+.auth-card{
+  width:min(430px,100%);background:white;padding:32px;
+  border-radius:25px;box-shadow:var(--shadow);
 }
-
-.btn:hover { filter:brightness(1.06); }
-
-.btn.secondary {
-  background:var(--blue);
-  box-shadow:0 3px 0 #1785a9;
+.auth-card h2{margin-top:0;color:var(--purple)}
+.field{
+  width:100%;padding:13px 15px;border:1px solid var(--line);
+  border-radius:12px;margin:7px 0 15px;background:#fff;
+  outline:none;color:var(--dark);
 }
-
-.btn.light {
-  background:#eee5ff;
-  color:var(--purple);
-  box-shadow:0 3px 0 #d2c0ed;
+.field:focus{border-color:var(--purple)}
+textarea.field{resize:vertical;min-height:90px}
+.message{font-size:14px;color:var(--purple);min-height:20px;line-height:1.5}
+.app-layout{
+  max-width:1250px;margin:25px auto;padding:0 18px;
+  display:grid;grid-template-columns:220px minmax(0,1fr) 250px;gap:22px;
 }
-
-.btn.danger {
-  background:#d85d5d;
-  box-shadow:0 3px 0 #a53d3d;
+.sidebar,.rightbar,.panel,.post-card,.composer{
+  background:white;border-radius:20px;box-shadow:var(--shadow);
 }
-
-#socialApp { display:none; }
-
-.top {
-  background:linear-gradient(110deg,#7045b5,#39b6d9);
-  color:white;
-  border-bottom:5px solid #45336f;
+.sidebar{padding:17px;height:max-content;position:sticky;top:88px}
+.nav-btn{
+  width:100%;border:0;background:transparent;text-align:left;
+  padding:13px 12px;border-radius:12px;margin:3px 0;
+  color:#625a75;font-weight:700;
 }
-
-.top-inner {
-  max-width:1120px;
-  margin:auto;
-  padding:17px 20px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:15px;
+.nav-btn:hover,.nav-btn.active{background:#f0eaff;color:var(--purple)}
+.nav-icon{display:inline-block;width:28px}
+.main{min-width:0}
+.page-title{font-size:25px;margin:5px 0 18px}
+.panel{padding:20px;margin-bottom:18px}
+.panel h3{margin-top:0}
+.composer{padding:17px;margin-bottom:18px}
+.composer textarea{min-height:90px}
+.composer-bottom{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.composer-bottom input{flex:1;min-width:140px}
+.post-card{padding:18px;margin-bottom:17px}
+.post-head{display:flex;align-items:center;gap:11px}
+.post-head strong{display:block}
+.post-date{font-size:12px;color:var(--muted);margin-top:4px}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:17px 0}
+.post-media{width:100%;max-height:430px;object-fit:contain;border-radius:14px;background:#f7f4ff}
+.post-actions{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.post-actions button{
+  border:0;background:#f6f2ff;color:#6b5b91;border-radius:10px;
+  padding:9px 12px;font-size:13px;
 }
-
-.brand {
-  font-size:clamp(30px,5vw,47px);
-  font-weight:1000;
-  letter-spacing:-2px;
-  color:white;
-  text-decoration:none;
-  text-shadow:2px 3px 0 #45336f;
+.post-actions button.liked{background:#ffe6f0;color:#d64b83}
+.comment-area{margin-top:12px}
+.comment{background:#f8f6fc;border-radius:12px;padding:10px 12px;margin:7px 0;font-size:14px}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{flex:1;min-width:0}
+.rightbar{padding:17px;height:max-content}
+.rightbar h3{margin-top:0}
+.mini-user{display:flex;align-items:center;gap:9px;margin:12px 0}
+.mini-user .avatar{width:35px;height:35px}
+.mini-user small{display:block;color:var(--muted);margin-top:3px}
+.user-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:12px 0;border-bottom:1px solid var(--line);
 }
-
-.brand span { color:var(--yellow); }
-
-.slogan {
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:1.5px;
-  text-transform:uppercase;
+.user-info{display:flex;align-items:center;gap:10px;min-width:0}
+.user-info div{overflow-wrap:anywhere}
+.user-info small{display:block;color:var(--muted);margin-top:3px}
+.empty{
+  text-align:center;padding:35px 15px;color:var(--muted);
+  background:white;border-radius:18px;
 }
-
-.top-right {
-  background:#ffffff25;
-  padding:8px 13px;
-  border-radius:20px;
+.empty .emoji{font-size:38px;margin-bottom:8px}
+.profile-cover{
+  height:130px;border-radius:17px;
+  background:linear-gradient(120deg,#bca2ff,#8bdcf4,#ffb5d5);
 }
-
-.nav-wrap {
-  background:white;
-  border-bottom:3px solid #45336f;
+.profile-heading{display:flex;gap:15px;align-items:end;margin:-38px 0 15px 18px}
+.profile-heading .avatar{width:90px;height:90px;border:5px solid white;font-size:35px}
+.profile-heading h2{margin:0 0 7px}
+.stat-row{display:flex;gap:25px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.stat-row strong{color:var(--dark)}
+.message-list{max-height:420px;overflow:auto}
+.chat-bubble{
+  max-width:85%;padding:11px 14px;border-radius:15px;margin:8px 0;
+  background:#f0eaff;line-height:1.45;overflow-wrap:anywhere;
 }
-
-nav {
-  max-width:1120px;
-  margin:auto;
-  padding:0 12px;
-  display:flex;
-  gap:5px;
-  overflow-x:auto;
+.chat-bubble.mine{background:#dff5ff;margin-left:auto}
+.chat-time{font-size:10px;color:var(--muted);margin-top:5px}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.video-card{background:#f8f5ff;padding:10px;border-radius:15px;min-width:0}
+.video-card video,.video-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+@media(max-width:950px){
+  .app-layout{grid-template-columns:190px minmax(0,1fr)}
+  .rightbar{display:none}
 }
-
-.tab {
-  border:0;
-  border-radius:10px 10px 0 0;
-  background:#eee5ff;
-  color:#45336f;
-  font-weight:900;
-  padding:13px 15px;
-  white-space:nowrap;
-  margin-top:8px;
-}
-
-.tab:hover { background:#ffe5f1; }
-
-.tab.active {
-  background:var(--orange);
-  color:white;
-}
-
-.wrap {
-  max-width:1120px;
-  margin:25px auto;
-  padding:0 16px;
-}
-
-.page { display:none; }
-.page.active { display:block; }
-
-.layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 270px;
-  gap:20px;
-}
-
-.panel {
-  background:#fff;
-  border:2px solid var(--border);
-  border-radius:16px;
-  padding:18px;
-  margin-bottom:17px;
-  box-shadow:0 5px 0 #45336f15;
-}
-
-.panel h2,.panel h3 { color:#58358d; }
-
-.welcome {
-  background:linear-gradient(115deg,#fff 0%,#fff 48%,#fff0d9 48%,#fff0d9 100%);
-  border:3px solid #bba2e4;
-  border-radius:18px;
-  padding:22px;
-}
-
-.welcome h1 {
-  color:#7045b5;
-  font-size:clamp(27px,4vw,43px);
-  line-height:1.1;
-}
-
-.kicker {
-  font-size:11px;
-  letter-spacing:1.5px;
-  font-weight:900;
-  color:#e56e23;
-  text-transform:uppercase;
-}
-
-.row {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
-}
-
-.avatar {
-  width:44px;
-  height:44px;
-  border-radius:50%;
-  background:linear-gradient(140deg,var(--yellow),var(--pink));
-  border:2px solid white;
-  box-shadow:0 0 0 2px #d7c8f2;
-  display:grid;
-  place-items:center;
-  font-weight:1000;
-  color:#58358d;
-  overflow:hidden;
-  flex-shrink:0;
-}
-
-.avatar img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.stat {
-  background:#f0eaff;
-  border-radius:12px;
-  padding:12px;
-  text-align:center;
-  flex:1;
-  min-width:85px;
-}
-
-.stat b {
-  font-size:22px;
-  color:#7045b5;
-  display:block;
-}
-
-.small {
-  font-size:12px;
-  color:#718197;
-}
-
-.feed-post {
-  background:white;
-  border:2px solid #e1d7f0;
-  border-radius:13px;
-  padding:15px;
-  margin:13px 0;
-}
-
-.post-head {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  margin-bottom:9px;
-}
-
-.post-photo {
-  max-width:100%;
-  max-height:430px;
-  display:block;
-  margin:10px auto;
-  border-radius:10px;
-}
-
-.post-actions {
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-  flex-wrap:wrap;
-}
-
-.post-actions button {
-  background:#eee5ff;
-  border:1px solid #d7c8f2;
-  border-radius:8px;
-  padding:7px 11px;
-  color:#58358d;
-  font-weight:bold;
-}
-
-.comment {
-  border-top:1px dashed #d7c8f2;
-  padding:8px 0;
-  font-size:13px;
-}
-
-.person {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  padding:11px 0;
-  border-bottom:1px solid #eee5ff;
-}
-
-.person:last-child { border:0; }
-
-.empty {
-  text-align:center;
-  padding:25px;
-  color:#718197;
-}
-
-.notice {
-  background:#fff7d9;
-  border:1px solid #f2d47b;
-  border-radius:9px;
-  padding:10px;
-  font-size:12px;
-  color:#735b1d;
-}
-
-.profile-cover {
-  background:linear-gradient(110deg,#b9eaff,#e3c9ff,#ffe18a);
-  border-radius:13px;
-  padding:24px;
-  margin-bottom:15px;
-}
-
-.profile-big {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-}
-
-.profile-big .avatar {
-  width:76px;
-  height:76px;
-  font-size:24px;
-}
-
-footer {
-  text-align:center;
-  padding:25px;
-  color:#718197;
-  font-size:12px;
-}
-
-.modal-backdrop {
-  position:fixed;
-  inset:0;
-  background:#102d4b99;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-  z-index:1000;
-}
-
-.modal-backdrop.open { display:flex; }
-
-.compose-modal {
-  width:min(720px,100%);
-  background:white;
-  border:2px solid #bba2e4;
-  border-radius:22px;
-  overflow:hidden;
-}
-
-.compose-top {
-  display:flex;
-  gap:15px;
-  padding:22px;
-}
-
-.compose-main { flex:1; min-width:0; }
-
-.compose-main textarea {
-  border:0;
-  font-size:19px;
-  min-height:130px;
-}
-
-.compose-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  padding:14px;
-  background:#f5f0ff;
-  flex-wrap:wrap;
-}
-
-.emoji-row {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin:10px 0;
-}
-
-.emoji-choice {
-  border:2px solid #d7c8f2;
-  background:#f7f2ff;
-  border-radius:50%;
-  width:40px;
-  height:40px;
-  font-size:21px;
-}
-
-.emoji-choice.selected {
-  background:#ffe5ad;
-  border-color:#f0a33d;
-}
-
-.close-modal {
-  border:0;
-  background:transparent;
-  font-size:25px;
-  color:#718197;
-}
-
-@media(max-width:820px) {
-  .layout { grid-template-columns:1fr; }
-  .top-right { display:none; }
+@media(max-width:650px){
+  .topbar{padding:0 14px;height:60px}
+  .logo{font-size:21px}
+  .app-layout{display:block;margin:12px auto;padding:0 10px}
+  .sidebar{
+    position:sticky;top:60px;z-index:8;padding:7px;
+    display:flex;overflow-x:auto;gap:3px;border-radius:14px;margin-bottom:14px;
+  }
+  .nav-btn{width:auto;white-space:nowrap;margin:0;padding:10px;font-size:13px}
+  .nav-icon{width:auto;margin-right:4px}
+  .panel,.post-card,.composer{border-radius:16px;padding:14px}
+  .video-grid{grid-template-columns:1fr}
+  .page-title{font-size:22px}
+  .top-user .user-label{display:none}
 }
 </style>
 </head>
-
 <body>
 
-<!-- СТАРТОВАЯ СТРАНИЦА -->
-<div id="landing" class="landing">
-  <div class="landing-content">
+<section id="landing" class="landing">
+  <span class="decoration d1">⭐</span>
+  <span class="decoration d2">🎧</span>
+  <span class="decoration d3">💜</span>
+  <span class="decoration d4">🪩</span>
+  <div class="landing-inner">
     <h1>Imatvey.com ✦</h1>
     <h2>Your world. Your people.</h2>
     <p>Твоя страница. Твои люди. Твои моменты.</p>
     <div class="stickers">⭐ 🎧 💜 🪩 🌈</div>
-    <button class="btn" onclick="showAuth('login')">Войти</button>
-    <button class="btn secondary" onclick="showAuth('signup')">Зарегистрироваться</button>
-    <p class="small">A little corner of the internet ✦</p>
+    <div class="landing-buttons">
+      <button class="btn" onclick="showAuth('login')">Войти</button>
+      <button class="btn pink" onclick="showAuth('signup')">Зарегистрироваться</button>
+    </div>
   </div>
-</div>
+</section>
 
-<!-- ОКНО АВТОРИЗАЦИИ -->
-<div id="authBox" class="auth-screen" style="display:none">
+<section id="authScreen" class="auth-wrap hidden">
   <div class="auth-card">
-    <h1>💜 Imatvey.com</h1>
-    <h2 id="authTitle">Войти</h2>
-
-    <input id="authEmail" type="email" placeholder="Электронная почта" autocomplete="email">
-    <input id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password">
-
-    <button class="btn" onclick="submitAuth()">Продолжить</button>
-
-    <p id="authMessage" role="status"></p>
-
-    <hr style="border:0;border-top:1px solid #eee5ff;margin:20px 0">
-
-    <button class="btn light" onclick="showAuth('login')">Войти</button>
-    <button class="btn secondary" onclick="showAuth('signup')">Регистрация</button>
-
-    <p>
-      <button class="btn light" onclick="backToLanding()">← Назад</button>
-    </p>
+    <h2 id="authTitle">Войти в Imatvey.com</h2>
+    <p>Твой мир начинается здесь ✦</p>
+    <label for="authEmail">Электронная почта</label>
+    <input id="authEmail" class="field" type="email" placeholder="name@example.com" autocomplete="email">
+    <label for="authPassword">Пароль</label>
+    <input id="authPassword" class="field" type="password" placeholder="Не менее 6 символов" autocomplete="current-password">
+    <button class="btn" style="width:100%" onclick="submitAuth()">Продолжить</button>
+    <p id="authMessage" class="message"></p>
+    <button class="btn light" style="width:100%" onclick="backToLanding()">← Назад</button>
   </div>
-</div>
+</section>
 
-<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
-<div id="socialApp">
-
-<header class="top">
-  <div class="top-inner">
-    <div>
-      <a class="brand" href="#" onclick="go('home');return false">Imatvey<span>.com</span></a>
-      <div class="slogan">Your place on the internet ✦</div>
+<section id="socialApp" class="hidden">
+  <header class="topbar">
+    <a class="logo" href="#" onclick="showPage('home');return false">Imatvey<span>.com</span> ✦</a>
+    <div class="top-user">
+      <span class="user-label" id="topName">Привет!</span>
+      <span class="avatar" id="topAvatar">💜</span>
+      <button class="btn light small" onclick="logout()">Выйти</button>
     </div>
-    <div class="top-right" id="hello">Привет! 👋</div>
-    <button class="btn light" onclick="logout()">Выйти</button>
-  </div>
-</header>
+  </header>
 
-<div class="nav-wrap">
-<nav>
-  <button class="tab active" data-tab="home" onclick="go('home')">🏠 Главная</button>
-  <button class="tab" data-tab="profile" onclick="go('profile')">👤 Мой профиль</button>
-  <button class="tab" data-tab="friends" onclick="go('friends')">⭐ Друзья</button>
-  <button class="tab" data-tab="messages" onclick="go('messages')">✉ Сообщения</button>
-  <button class="tab" data-tab="videos" onclick="go('videos')">▶ Видео</button>
-  <button class="tab" data-tab="discover" onclick="go('discover')">🔎 Интересное</button>
-  <button class="tab" data-tab="settings" onclick="go('settings')">⚙ Настройки</button>
-</nav>
-</div>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="nav-icon">🏠</span>Главная</button>
+      <button class="nav-btn" data-page="profile" onclick="showPage('profile')"><span class="nav-icon">👤</span>Мой профиль</button>
+      <button class="nav-btn" data-page="friends" onclick="showPage('friends')"><span class="nav-icon">👥</span>Люди</button>
+      <button class="nav-btn" data-page="messages" onclick="showPage('messages')"><span class="nav-icon">💌</span>Сообщения</button>
+      <button class="nav-btn" data-page="videos" onclick="showPage('videos')"><span class="nav-icon">🎬</span>Видео</button>
+      <button class="nav-btn" data-page="discover" onclick="showPage('discover')"><span class="nav-icon">🔎</span>Поиск</button>
+      <button class="nav-btn" data-page="settings" onclick="showPage('settings')"><span class="nav-icon">⚙️</span>Настройки</button>
+    </aside>
 
-<main class="wrap">
+    <main class="main">
+      <div id="pageContent"></div>
+    </main>
 
-<section class="page active" id="home">
-  <div class="layout">
-    <div>
-      <div class="welcome panel">
-        <div class="kicker">Welcome to Imatvey.com</div>
-        <h1>Твоя страница.<br>Твои люди. Твои моменты.</h1>
-        <p>Заходи, смотри обновления друзей и делись тем, что происходит в твоём мире.</p>
-      </div>
-
-      <div class="panel">
-        <div class="row">
-          <div class="avatar" id="launchAvatar">IM</div>
-          <button class="btn light" onclick="openComposer()">✏ Написать пост...</button>
-        </div>
-      </div>
-
-      <h2>Последние обновления</h2>
-      <div id="homeFeed"></div>
-    </div>
-
-    <aside>
-      <div class="panel">
-        <h3>Твоя карточка</h3>
-        <div class="row">
-          <div class="avatar" id="miniAvatar">IM</div>
-          <div>
-            <b id="miniName">Новый пользователь</b>
-            <div class="small" id="miniBio">Заполни профиль!</div>
-          </div>
-        </div>
-        <hr>
-        <div class="row">
-          <div class="stat"><b id="miniPosts">0</b><span class="small">постов</span></div>
-          <div class="stat"><b id="miniFriends">0</b><span class="small">друзей</span></div>
-        </div>
-        <p><button class="btn secondary" onclick="go('profile')">Мой профиль</button></p>
-      </div>
-
-      <div class="panel">
-        <h3>✨ Быстрый переход</h3>
-        <p><button class="btn light" onclick="go('friends')">Посмотреть друзей</button></p>
-        <p><button class="btn light" onclick="go('videos')">Открыть видео</button></p>
-      </div>
-
-      <div class="notice">
-        Пока это демоверсия: профиль и публикации сохраняются в браузере на этом устройстве.
-      </div>
+    <aside class="rightbar">
+      <h3>✦ Imatvey corner</h3>
+      <p style="color:var(--muted);line-height:1.5">Your world. Your people. Make every moment count!</p>
+      <hr>
+      <h3>🌈 Быстрые ссылки</h3>
+      <button class="nav-btn" onclick="showPage('discover')">🔎 Найти людей</button>
+      <button class="nav-btn" onclick="showPage('messages')">💌 Написать сообщение</button>
+      <button class="nav-btn" onclick="showPage('profile')">✨ Моя страница</button>
     </aside>
   </div>
+  <div class="footer">Imatvey.com ✦ Your world. Your people.</div>
 </section>
 
-<section class="page" id="profile">
-  <div class="panel">
-    <div class="profile-cover">
-      <div class="profile-big">
-        <div class="avatar" id="bigAvatar">IM</div>
-        <div>
-          <div class="kicker">MY SPACE</div>
-          <h1 id="profileTitle">Мой профиль</h1>
-          <div id="profileBioText">Расскажи немного о себе.</div>
-        </div>
-      </div>
-    </div>
-
-    <h2>Редактировать профиль</h2>
-
-    <label>Имя пользователя</label>
-    <input id="nameInput" maxlength="30" placeholder="Например, Matvey">
-
-    <label>О себе</label>
-    <textarea id="bioInput" maxlength="180" placeholder="Что тебе нравится? Чем увлекаешься?"></textarea>
-
-    <label>Аватарка</label>
-    <input id="avatarInput" type="file" accept="image/*">
-
-    <button class="btn" onclick="saveProfile()">Сохранить изменения</button>
-    <span class="small" id="saveStatus"></span>
-  </div>
-
-  <div class="panel">
-    <h2>Мои публикации</h2>
-    <div id="myFeed"></div>
-  </div>
-</section>
-
-<section class="page" id="friends">
-  <div class="panel">
-    <div class="kicker">YOUR CREW</div>
-    <h1>⭐ Друзья</h1>
-    <p>Тестовые профили для демонстрации приложения.</p>
-    <div id="friendList"></div>
-  </div>
-</section>
-
-<section class="page" id="messages">
-  <div class="panel">
-    <div class="kicker">INBOX</div>
-    <h1>✉ Сообщения</h1>
-    <div class="empty">📬 Личные сообщения появятся в следующей версии.</div>
-  </div>
-</section>
-
-<section class="page" id="videos">
-  <div class="panel">
-    <div class="kicker">WATCH SOMETHING</div>
-    <h1>▶ Видео</h1>
-    <p>Отдельное место для видеопубликаций и любимых роликов.</p>
-    <div class="notice">Загрузка видео появится в следующей версии.</div>
-  </div>
-</section>
-
-<section class="page" id="discover">
-  <div class="panel">
-    <div class="kicker">EXPLORE</div>
-    <h1>🔎 Интересное</h1>
-    <div class="empty">✨ Скоро здесь появятся рекомендации и популярные публикации.</div>
-  </div>
-</section>
-
-<section class="page" id="settings">
-  <div class="panel">
-    <div class="kicker">YOUR SETTINGS</div>
-    <h1>⚙ Настройки</h1>
-    <p class="small">Сброс удалит демопрофиль и публикации, сохранённые в этом браузере.</p>
-    <button class="btn danger" onclick="resetAll()">Сбросить демоданные</button>
-  </div>
-</section>
-
-</main>
-
-<!-- ОКНО СОЗДАНИЯ ПОСТА -->
-<div class="modal-backdrop" id="composerModal" onclick="if(event.target===this)closeComposer()">
-  <section class="compose-modal" role="dialog" aria-modal="true">
-    <div class="compose-top">
-      <div class="avatar" id="composeAvatar">IM</div>
-      <div class="compose-main">
-        <div class="row" style="justify-content:space-between">
-          <b id="composeName">Твой профиль</b>
-          <button class="close-modal" onclick="closeComposer()">×</button>
-        </div>
-        <textarea id="postText" maxlength="1000" placeholder="Что у тебя нового?"></textarea>
-        <div class="small" id="imageName"></div>
-      </div>
-    </div>
-
-    <div style="padding:0 22px 12px">
-      <b>Настроение:</b>
-      <input id="moodText" maxlength="80" placeholder="Напиши своё настроение...">
-
-      <div class="emoji-row" id="emojiRow">
-        <button class="emoji-choice" type="button" data-emoji="😀">😀</button>
-        <button class="emoji-choice" type="button" data-emoji="🥰">🥰</button>
-        <button class="emoji-choice" type="button" data-emoji="😎">😎</button>
-        <button class="emoji-choice" type="button" data-emoji="😮">😮</button>
-        <button class="emoji-choice" type="button" data-emoji="😔">😔</button>
-        <button class="emoji-choice" type="button" data-emoji="🤩">🤩</button>
-        <button class="emoji-choice" type="button" data-emoji="😴">😴</button>
-        <button class="emoji-choice" type="button" data-emoji="😂">😂</button>
-        <button class="emoji-choice" type="button" data-emoji="❤️">❤️</button>
-      </div>
-    </div>
-
-    <div class="compose-bottom">
-      <div>
-        <label for="postImage">📷 Фото</label>
-        <input id="postImage" type="file" accept="image/*">
-      </div>
-      <button class="btn" onclick="publish()">Опубликовать</button>
-    </div>
-  </section>
-</div>
-
-<footer>
-  Imatvey.com · Независимый фанатский проект. Не связан с Nickelodeon или iCarly.
-</footer>
-
-</div>
-
-<!-- СНАЧАЛА ПОДКЛЮЧАЕМ SUPABASE -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<!-- ЗАТЕМ ЗАПУСКАЕМ НАШ КОД -->
 <script>
-"use strict";
+const SUPABASE_URL = 'https://ttqddxooobhhlpuuwgga.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zz_sIZa7vaCbrQkt5Gpo4A_S2N-0K_u';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* =========================
-   SUPABASE И АВТОРИЗАЦИЯ
-========================= */
+let currentUser = null;
+let myProfile = null;
+let currentPage = 'home';
+let activeChat = null;
+let cachedPosts = [];
 
-const supabaseClient = window.supabase.createClient(
-  'https://ttqddxooobhhlpuuwgga.supabase.co',
-  'sb_publishable_zz_sIZa7vaCbrQkt5Gpo4A_S2N-0K_u'
-);
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[ch]));
 
-let authMode = 'login';
+function messageBox(id, text) {
+  const el = $(id);
+  if (el) el.textContent = text;
+}
 
 function showAuth(mode) {
-  authMode = mode;
-
-  document.getElementById('landing').style.display = 'none';
-  document.getElementById('authBox').style.display = 'block';
-
-  document.getElementById('authTitle').textContent =
-    mode === 'signup' ? 'Регистрация' : 'Войти';
-
-  document.getElementById('authMessage').textContent = '';
-
-  document.getElementById('authPassword').autocomplete =
-    mode === 'signup' ? 'new-password' : 'current-password';
+  $('landing').classList.add('hidden');
+  $('socialApp').classList.add('hidden');
+  $('authScreen').classList.remove('hidden');
+  $('authTitle').textContent = mode === 'signup' ? 'Создать аккаунт' : 'Войти в Imatvey.com';
+  $('authMessage').textContent = '';
+  $('authPassword').value = '';
+  window.authMode = mode;
 }
 
 function backToLanding() {
-  document.getElementById('authBox').style.display = 'none';
-  document.getElementById('landing').style.display = 'block';
+  $('authScreen').classList.add('hidden');
+  $('landing').classList.remove('hidden');
 }
 
-function enterSocialApp() {
-  document.getElementById('landing').style.display = 'none';
-  document.getElementById('authBox').style.display = 'none';
-  document.getElementById('socialApp').style.display = 'block';
+async function ensureProfile(user) {
+  const {data:existing,error:readError} = await db
+    .from('profiles').select('*').eq('id',user.id).maybeSingle();
+
+  if (readError) throw readError;
+  if (existing) {
+    myProfile = existing;
+    return;
+  }
+
+  const base = (user.email || 'member').split('@')[0]
+    .toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18) || 'member';
+
+  const profile = {
+    id:user.id,
+    username:base + '_' + user.id.replace(/-/g,'').slice(0,5),
+    display_name:base
+  };
+
+  const {data,error} = await db.from('profiles')
+    .insert(profile).select().single();
+
+  if (error) throw error;
+  myProfile = data;
+}
+
+async function loadMyProfile() {
+  const {data,error} = await db.from('profiles')
+    .select('*').eq('id',currentUser.id).maybeSingle();
+  if (error) throw error;
+  myProfile = data;
+}
+
+async function openAccount(user) {
+  currentUser = user;
+  try {
+    await ensureProfile(user);
+    $('landing').classList.add('hidden');
+    $('authScreen').classList.add('hidden');
+    $('socialApp').classList.remove('hidden');
+    updateTopBar();
+    showPage('home');
+  } catch(error) {
+    console.error(error);
+    $('authScreen').classList.remove('hidden');
+    messageBox('authMessage','Не получилось загрузить профиль. Проверь настройки базы данных.');
+  }
 }
 
 async function submitAuth() {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  const message = document.getElementById('authMessage');
+  const email = $('authEmail').value.trim();
+  const password = $('authPassword').value;
+  const mode = window.authMode || 'login';
 
   if (!email || !password) {
-    message.textContent = 'Заполни почту и пароль.';
+    messageBox('authMessage','Заполни почту и пароль.');
+    return;
+  }
+  if (password.length < 6) {
+    messageBox('authMessage','Пароль должен содержать минимум 6 символов.');
     return;
   }
 
-  if (authMode === 'signup' && password.length < 6) {
-    message.textContent = 'Пароль должен содержать минимум 6 символов.';
+  messageBox('authMessage','Подключаемся...');
+
+  const result = mode === 'signup'
+    ? await db.auth.signUp({
+        email,password,
+        options:{emailRedirectTo:'https://mahabatmota-matusha18.github.io/imatvey/'}
+      })
+    : await db.auth.signInWithPassword({email,password});
+
+  if (result.error) {
+    messageBox('authMessage',result.error.message);
     return;
   }
 
-  message.textContent = 'Подожди...';
-
-  try {
-    let result;
-
-    if (authMode === 'signup') {
-      result = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: 'https://mahabatmota-matusha18.github.io/imatvey/'
-        }
-      });
-    } else {
-      result = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-    }
-
-    if (result.error) {
-      message.textContent = result.error.message;
-      return;
-    }
-
-    if (authMode === 'signup' && !result.data.session) {
-      message.textContent = 'Проверь почту и подтверди регистрацию!';
-      return;
-    }
-
-    enterSocialApp();
-
-  } catch (error) {
-    console.error(error);
-    message.textContent = 'Не удалось подключиться. Попробуй ещё раз.';
+  if (mode === 'signup' && !result.data.session) {
+    messageBox('authMessage','Регистрация создана! Проверь почту и подтверди адрес, затем войди.');
+    return;
   }
+
+  if (result.data.user) await openAccount(result.data.user);
 }
 
 async function logout() {
-  const { error } = await supabaseClient.auth.signOut();
+  await db.auth.signOut();
+  currentUser = null;
+  myProfile = null;
+  activeChat = null;
+  $('socialApp').classList.add('hidden');
+  $('authScreen').classList.add('hidden');
+  $('landing').classList.remove('hidden');
+}
+
+function updateTopBar() {
+  const name = myProfile?.display_name || myProfile?.username || 'Пользователь';
+  $('topName').textContent = name;
+  $('topAvatar').innerHTML = avatarHTML(myProfile);
+}
+
+function avatarHTML(profile) {
+  if (profile?.avatar_url) {
+    return '<img class="avatar" src="' + escapeHTML(profile.avatar_url) + '" alt="Аватар">';
+  }
+  const letter = (profile?.display_name || profile?.username || '💜').slice(0,1).toUpperCase();
+  return '<span class="avatar">' + escapeHTML(letter) + '</span>';
+}
+
+function formatDate(value) {
+  return new Date(value).toLocaleString('ru-RU',{
+    day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'
+  });
+}
+
+function showPage(page) {
+  if (!currentUser) return;
+  currentPage = page;
+  activeChat = page === 'messages' ? activeChat : null;
+
+  document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+    btn.classList.toggle('active',btn.dataset.page === page);
+  });
+
+  const pages = {
+    home:renderHome,
+    profile:renderProfile,
+    friends:renderFriends,
+    messages:renderMessages,
+    videos:renderVideos,
+    discover:renderDiscover,
+    settings:renderSettings
+  };
+  (pages[page] || renderHome)();
+}
+
+function setPage(html) {
+  $('pageContent').innerHTML = html;
+}
+
+function composerHTML() {
+  return `
+  <div class="composer">
+    <h3>✏️ Что нового?</h3>
+    <textarea id="postText" class="field" placeholder="Поделись моментом с друзьями..."></textarea>
+    <div class="composer-bottom">
+      <input id="postMedia" class="field" placeholder="Ссылка на фото или видео (необязательно)">
+      <select id="postType" class="field" style="max-width:125px">
+        <option value="text">Текст</option>
+        <option value="image">Фото</option>
+        <option value="video">Видео</option>
+      </select>
+      <button class="btn" onclick="createPost()">Опубликовать ✦</button>
+    </div>
+    <p id="postMessage" class="message"></p>
+  </div>`;
+}
+
+async function renderHome() {
+  setPage('<h1 class="page-title">🏠 Главная лента</h1>' + composerHTML() +
+    '<div id="feed"><div class="empty">Загружаем публикации...</div></div>');
+  await loadFeed();
+}
+
+async function loadFeed() {
+  const target = $('feed');
+  if (!target) return;
+
+  const {data:posts,error} = await db.from('posts')
+    .select('*').order('created_at',{ascending:false}).limit(60);
 
   if (error) {
-    alert('Не удалось выйти: ' + error.message);
+    target.innerHTML = '<div class="empty">Не удалось загрузить ленту: '+escapeHTML(error.message)+'</div>';
     return;
   }
 
-  document.getElementById('socialApp').style.display = 'none';
-  document.getElementById('landing').style.display = 'block';
+  cachedPosts = posts || [];
+  if (!posts?.length) {
+    target.innerHTML = '<div class="empty"><div class="emoji">🌈</div>Пока здесь тихо. Опубликуй первый пост!</div>';
+    return;
+  }
+
+  const ids = [...new Set(posts.map(p=>p.user_id))];
+  const {data:profiles} = await db.from('profiles').select('*').in('id',ids);
+  const profileMap = Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+  const {data:myLikes} = await db.from('likes').select('post_id').eq('user_id',currentUser.id);
+  const liked = new Set((myLikes||[]).map(x=>x.post_id));
+
+  target.innerHTML = posts.map(post=>postHTML(post,profileMap[post.user_id],liked.has(post.id))).join('');
 }
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    enterSocialApp();
+function postHTML(post,profile,liked) {
+  const name = profile?.display_name || profile?.username || 'Пользователь';
+  let media = '';
+  if (post.image_url) {
+    if (post.media_type === 'video') {
+      media = '<video class="post-media" controls src="'+escapeHTML(post.image_url)+'"></video>';
+    } else {
+      media = '<img class="post-media" src="'+escapeHTML(post.image_url)+'" alt="Фото публикации" loading="lazy">';
+    }
   }
-});
 
-supabaseClient.auth.getSession().then(({ data, error }) => {
+  return `
+  <article class="post-card" id="post-${post.id}">
+    <div class="post-head">
+      ${avatarHTML(profile)}
+      <div><strong>${escapeHTML(name)}</strong>
+        <div class="post-date">${formatDate(post.created_at)}</div>
+      </div>
+    </div>
+    ${post.content ? '<div class="post-content">'+escapeHTML(post.content)+'</div>' : ''}
+    ${media}
+    <div class="post-actions">
+      <button class="${liked?'liked':''}" onclick="toggleLike('${post.id}')">${liked?'💗':'🤍'} Нравится</button>
+      <button onclick="toggleComments('${post.id}')">💬 Комментарии</button>
+      ${post.user_id === currentUser.id ? '<button onclick="deletePost(\''+post.id+'\')">🗑 Удалить</button>' : ''}
+    </div>
+    <div id="comments-${post.id}" class="comment-area hidden"></div>
+  </article>`;
+}
+
+async function createPost() {
+  const content = $('postText')?.value.trim();
+  const media = $('postMedia')?.value.trim();
+  const type = $('postType')?.value || 'text';
+
+  if (!content && !media) {
+    messageBox('postMessage','Добавь текст или ссылку на медиа.');
+    return;
+  }
+  if (media && !/^https?:\/\//i.test(media)) {
+    messageBox('postMessage','Ссылка должна начинаться с https:// или http://');
+    return;
+  }
+
+  const {error} = await db.from('posts').insert({
+    user_id:currentUser.id,
+    content:content || '',
+    image_url:media || null,
+    media_type:media ? type : 'text',
+    mood:null,
+    emoji:null
+  });
+
   if (error) {
-    console.error(error);
+    messageBox('postMessage','Не удалось опубликовать: '+error.message);
+    return;
+  }
+  await renderHome();
+}
+
+async function toggleLike(postId) {
+  const {data:existing,error} = await db.from('likes')
+    .select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
+  if (error) return alert(error.message);
+
+  const result = existing
+    ? await db.from('likes').delete().eq('id',existing.id)
+    : await db.from('likes').insert({post_id:postId,user_id:currentUser.id});
+
+  if (result.error) return alert(result.error.message);
+  await loadFeed();
+}
+
+async function deletePost(postId) {
+  if (!confirm('Удалить эту публикацию?')) return;
+  const {error} = await db.from('posts').delete()
+    .eq('id',postId).eq('user_id',currentUser.id);
+  if (error) return alert(error.message);
+  await loadFeed();
+}
+
+async function toggleComments(postId) {
+  const box = $('comments-'+postId);
+  if (!box) return;
+  if (!box.classList.contains('hidden')) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  box.innerHTML = '<p>Загружаем комментарии...</p>';
+
+  const {data:comments,error} = await db.from('comments')
+    .select('*').eq('post_id',postId).order('created_at');
+  if (error) {
+    box.innerHTML = '<p>Ошибка: '+escapeHTML(error.message)+'</p>';
     return;
   }
 
-  if (data.session) {
-    enterSocialApp();
+  const ids = [...new Set((comments||[]).map(c=>c.user_id))];
+  let profiles = [];
+  if (ids.length) {
+    const result = await db.from('profiles').select('*').in('id',ids);
+    profiles = result.data || [];
+  }
+  const map = Object.fromEntries(profiles.map(p=>[p.id,p]));
+
+  box.innerHTML = (comments||[]).map(c=>
+    '<div class="comment"><strong>'+escapeHTML(map[c.user_id]?.display_name || map[c.user_id]?.username || 'Пользователь')+
+    ':</strong> '+escapeHTML(c.content)+'</div>'
+  ).join('') + `
+    <div class="comment-form">
+      <input id="comment-${postId}" class="field" placeholder="Написать комментарий...">
+      <button class="btn small" onclick="addComment('${postId}')">Отправить</button>
+    </div>`;
+}
+
+async function addComment(postId) {
+  const input = $('comment-'+postId);
+  const content = input?.value.trim();
+  if (!content) return;
+  const {error} = await db.from('comments').insert({
+    post_id:postId,user_id:currentUser.id,content
+  });
+  if (error) return alert(error.message);
+  await toggleComments(postId);
+  await toggleComments(postId);
+}
+
+async function renderProfile(userId=currentUser.id) {
+  const own = userId === currentUser.id;
+  const {data:profile,error} = await db.from('profiles')
+    .select('*').eq('id',userId).maybeSingle();
+
+  if (error || !profile) {
+    setPage('<div class="empty">Профиль не найден.</div>');
+    return;
+  }
+
+  const [{count:postsCount},{count:followers},{count:following}] = await Promise.all([
+    db.from('posts').select('*',{count:'exact',head:true}).eq('user_id',userId),
+    db.from('follows').select('*',{count:'exact',head:true}).eq('following_id',userId),
+    db.from('follows').select('*',{count:'exact',head:true}).eq('follower_id',userId)
+  ]);
+
+  let followButton = '';
+  if (!own) {
+    const {data:follow} = await db.from('follows').select('id')
+      .eq('follower_id',currentUser.id).eq('following_id',userId).maybeSingle();
+    followButton = follow
+      ? '<button class="btn light" onclick="toggleFollow(\''+userId+'\',true)">Вы подписаны</button>'
+      : '<button class="btn" onclick="toggleFollow(\''+userId+'\',false)">+ Подписаться</button>';
+  }
+
+  setPage(`
+    <h1 class="page-title">👤 ${own?'Мой профиль':'Профиль пользователя'}</h1>
+    <div class="panel">
+      <div class="profile-cover"></div>
+      <div class="profile-heading">
+        ${avatarHTML(profile)}
+        <div><h2>${escapeHTML(profile.display_name || profile.username)}</h2>
+        <span style="color:var(--muted)">@${escapeHTML(profile.username)}</span></div>
+      </div>
+      <p>${escapeHTML(profile.bio || 'Пока нет описания.')}</p>
+      <div class="stat-row">
+        <span><strong>${postsCount||0}</strong> публикаций</span>
+        <span><strong>${followers||0}</strong> подписчиков</span>
+        <span><strong>${following||0}</strong> подписок</span>
+      </div>
+      <div style="margin-top:17px">${own
+        ? '<button class="btn" onclick="showPage(\'settings\')">✏️ Редактировать профиль</button>'
+        : followButton + ' <button class="btn light" onclick="startChat(\''+userId+'\')">💌 Написать</button>'}
+      </div>
+    </div>
+    <h3>✦ Публикации</h3>
+    <div id="profilePosts" class="empty">Загружаем...</div>
+  `);
+
+  const {data:posts} = await db.from('posts').select('*')
+    .eq('user_id',userId).order('created_at',{ascending:false});
+  const container = $('profilePosts');
+  if (!container) return;
+  if (!posts?.length) {
+    container.innerHTML = '<div class="emoji">📷</div>Публикаций пока нет.';
+  } else {
+    const {data:likes} = await db.from('likes').select('post_id').eq('user_id',currentUser.id);
+    const liked = new Set((likes||[]).map(x=>x.post_id));
+    container.className = '';
+    container.innerHTML = posts.map(p=>postHTML(p,profile,liked.has(p.id))).join('');
+  }
+}
+
+async function toggleFollow(userId,alreadyFollowing) {
+  const query = db.from('follows');
+  const result = alreadyFollowing
+    ? await query.delete().eq('follower_id',currentUser.id).eq('following_id',userId)
+    : await query.insert({follower_id:currentUser.id,following_id:userId});
+  if (result.error) return alert(result.error.message);
+  renderProfile(userId);
+}
+
+async function renderFriends() {
+  setPage(`
+    <h1 class="page-title">👥 Люди</h1>
+    <div class="panel">
+      <h3>Твои подписки</h3>
+      <div id="followingList">Загружаем...</div>
+    </div>
+    <div class="panel">
+      <h3>Твои подписчики</h3>
+      <div id="followersList">Загружаем...</div>
+    </div>
+  `);
+
+  const {data:following} = await db.from('follows')
+    .select('following_id').eq('follower_id',currentUser.id);
+  const {data:followers} = await db.from('follows')
+    .select('follower_id').eq('following_id',currentUser.id);
+
+  await renderUserList('followingList',(following||[]).map(x=>x.following_id));
+  await renderUserList('followersList',(followers||[]).map(x=>x.follower_id));
+}
+
+async function renderUserList(elementId,ids) {
+  const el = $(elementId);
+  if (!el) return;
+  if (!ids.length) {
+    el.innerHTML = '<p style="color:var(--muted)">Пока никого нет.</p>';
+    return;
+  }
+  const {data:users,error} = await db.from('profiles').select('*').in('id',ids);
+  if (error) {
+    el.textContent = error.message;
+    return;
+  }
+  el.innerHTML = (users||[]).map(user=>userRow(user)).join('');
+}
+
+function userRow(user) {
+  return `<div class="user-row">
+    <div class="user-info">${avatarHTML(user)}
+      <div><strong>${escapeHTML(user.display_name||user.username)}</strong>
+      <small>@${escapeHTML(user.username)}</small></div>
+    </div>
+    <button class="btn light small" onclick="renderProfile('${user.id}')">Профиль</button>
+  </div>`;
+}
+
+async function renderDiscover() {
+  setPage(`
+    <h1 class="page-title">🔎 Найти людей</h1>
+    <div class="panel">
+      <input id="searchUsers" class="field" placeholder="Имя или username..." oninput="searchUsers()">
+      <div id="searchResults"></div>
+    </div>
+  `);
+  await searchUsers();
+}
+
+async function searchUsers() {
+  const term = $('searchUsers')?.value.trim() || '';
+  const resultBox = $('searchResults');
+  if (!resultBox) return;
+  let query = db.from('profiles').select('*').neq('id',currentUser.id).limit(30);
+  if (term) {
+    const safe = term.replace(/[,%()]/g,'');
+    query = query.or('username.ilike.%'+safe+'%,display_name.ilike.%'+safe+'%');
+  }
+  const {data,error} = await query;
+  if (error) {
+    resultBox.textContent = error.message;
+    return;
+  }
+  resultBox.innerHTML = data?.length
+    ? data.map(user=>userRow(user)).join('')
+    : '<div class="empty">Никого не нашли. Попробуй другое имя.</div>';
+}
+
+async function renderMessages() {
+  setPage(`
+    <h1 class="page-title">💌 Сообщения</h1>
+    <div class="panel">
+      <p>Чтобы написать человеку, сначала найди его в разделе «Поиск» и открой его профиль.</p>
+      <div id="chatArea">
+        ${activeChat ? 'Загружаем переписку...' : '<div class="empty"><div class="emoji">💌</div>Выбери человека в поиске, чтобы начать переписку.</div>'}
+      </div>
+    </div>
+  `);
+  if (activeChat) await loadChat();
+}
+
+async function startChat(userId) {
+  activeChat = userId;
+  showPage('messages');
+}
+
+async function loadChat() {
+  const area = $('chatArea');
+  if (!area) return;
+  const {data:person} = await db.from('profiles').select('*').eq('id',activeChat).maybeSingle();
+  if (!person) {
+    area.innerHTML = '<p>Пользователь не найден.</p>';
+    return;
+  }
+
+  const {data:messages,error} = await db.from('messages').select('*')
+    .or('and(sender_id.eq.'+currentUser.id+',receiver_id.eq.'+activeChat+'),and(sender_id.eq.'+activeChat+',receiver_id.eq.'+currentUser.id+')')
+    .order('created_at',{ascending:true}).limit(100);
+
+  if (error) {
+    area.innerHTML = '<p>Не удалось загрузить сообщения: '+escapeHTML(error.message)+'</p>';
+    return;
+  }
+
+  area.innerHTML = `
+    <div class="user-info">${avatarHTML(person)}
+      <div><strong>${escapeHTML(person.display_name||person.username)}</strong>
+      <small>@${escapeHTML(person.username)}</small></div>
+    </div>
+    <hr>
+    <div class="message-list" id="messageList">
+      ${(messages||[]).map(m=>`
+        <div class="chat-bubble ${m.sender_id===currentUser.id?'mine':''}">
+          ${escapeHTML(m.content)}
+          <div class="chat-time">${formatDate(m.created_at)}</div>
+        </div>`).join('') || '<p style="color:var(--muted)">Начни разговор!</p>'}
+    </div>
+    <div class="comment-form">
+      <input id="messageInput" class="field" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="btn small" onclick="sendMessage()">Отправить</button>
+    </div>
+  `;
+  const list = $('messageList');
+  if (list) list.scrollTop = list.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = $('messageInput');
+  const content = input?.value.trim();
+  if (!content || !activeChat) return;
+  const {error} = await db.from('messages').insert({
+    sender_id:currentUser.id,
+    receiver_id:activeChat,
+    content
+  });
+  if (error) return alert(error.message);
+  await loadChat();
+}
+
+async function renderVideos() {
+  setPage(`
+    <h1 class="page-title">🎬 Видео</h1>
+    <div class="panel">
+      <p>Видео, опубликованные пользователями Imatvey.com.</p>
+      <div id="videoFeed">Загружаем...</div>
+    </div>
+  `);
+
+  const {data:posts,error} = await db.from('posts').select('*')
+    .eq('media_type','video').order('created_at',{ascending:false}).limit(40);
+  const box = $('videoFeed');
+  if (!box) return;
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  if (!posts?.length) {
+    box.innerHTML = '<div class="empty"><div class="emoji">🎬</div>Пока видео нет. Поделись первым!</div>';
+    return;
+  }
+  const ids = [...new Set(posts.map(p=>p.user_id))];
+  const {data:profiles} = await db.from('profiles').select('*').in('id',ids);
+  const map = Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+  box.innerHTML = '<div class="video-grid">'+posts.map(p=>`
+    <div class="video-card">
+      <video controls src="${escapeHTML(p.image_url||'')}"></video>
+      <p>${escapeHTML(p.content||'Без описания')}</p>
+      <small>${escapeHTML(map[p.user_id]?.display_name||'Пользователь')}</small>
+    </div>`).join('')+'</div>';
+}
+
+async function renderSettings() {
+  await loadMyProfile();
+  const p = myProfile || {};
+  setPage(`
+    <h1 class="page-title">⚙️ Настройки</h1>
+    <div class="panel">
+      <h3>✏️ Редактировать профиль</h3>
+      <label>Отображаемое имя</label>
+      <input id="editName" class="field" maxlength="40" value="${escapeHTML(p.display_name||'')}">
+      <label>Имя пользователя</label>
+      <input id="editUsername" class="field" maxlength="24" value="${escapeHTML(p.username||'')}">
+      <label>Ссылка на аватар</label>
+      <input id="editAvatar" class="field" value="${escapeHTML(p.avatar_url||'')}" placeholder="https://...">
+      <label>О себе</label>
+      <textarea id="editBio" class="field" maxlength="300" placeholder="Расскажи о себе...">${escapeHTML(p.bio||'')}</textarea>
+      <button class="btn" onclick="saveProfile()">Сохранить изменения</button>
+      <p id="settingsMessage" class="message"></p>
+    </div>
+    <div class="panel">
+      <h3>🔐 Аккаунт</h3>
+      <p>${escapeHTML(currentUser.email||'')}</p>
+      <button class="btn danger" onclick="logout()">Выйти из аккаунта</button>
+    </div>
+  `);
+}
+
+async function saveProfile() {
+  const display_name = $('editName').value.trim();
+  const username = $('editUsername').value.trim().toLowerCase();
+  const avatar_url = $('editAvatar').value.trim();
+  const bio = $('editBio').value.trim();
+
+  if (!display_name || !username) {
+    messageBox('settingsMessage','Имя и username обязательны.');
+    return;
+  }
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+    messageBox('settingsMessage','Username: 3–24 символа, только английские буквы, цифры и _.');
+    return;
+  }
+  if (avatar_url && !/^https?:\/\//i.test(avatar_url)) {
+    messageBox('settingsMessage','Ссылка на аватар должна начинаться с https:// или http://');
+    return;
+  }
+
+  const {data,error} = await db.from('profiles').update({
+    display_name,username,avatar_url:avatar_url||null,bio
+  }).eq('id',currentUser.id).select().single();
+
+  if (error) {
+    messageBox('settingsMessage','Не удалось сохранить: '+error.message);
+    return;
+  }
+  myProfile = data;
+  updateTopBar();
+  messageBox('settingsMessage','Профиль сохранён! ✦');
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if (session?.user && !currentUser) {
+    setTimeout(()=>openAccount(session.user),0);
+  }
+  if (!session && currentUser) {
+    currentUser = null;
+    myProfile = null;
+    $('socialApp').classList.add('hidden');
+    $('landing').classList.remove('hidden');
   }
 });
 
-
-/* =========================
-   ДЕМО-ДАННЫЕ
-========================= */
-
-const KEY = 'imatvey_tabs_demo_v2';
-
-function loadData() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-
-    if (saved && saved.profile && Array.isArray(saved.posts)) {
-      return {
-        profile: {
-          name: saved.profile.name || '',
-          bio: saved.profile.bio || '',
-          avatar: saved.profile.avatar || ''
-        },
-        posts: saved.posts,
-        friends: Array.isArray(saved.friends) ? saved.friends : []
-      };
-    }
-  } catch (error) {
-    console.error('Ошибка чтения данных:', error);
-  }
-
-  return {
-    profile: {name:'',bio:'',avatar:''},
-    posts:[],
-    friends:[]
-  };
-}
-
-let data = loadData();
-
-const $ = id => document.getElementById(id);
-
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  } catch (error) {
-    alert('Не удалось сохранить данные. Возможно, фотография слишком большая.');
-    console.error(error);
-  }
-}
-
-const sampleFriends = [
-  {name:'Sam P.',bio:'Любит шутки и приключения',tag:'SAM'},
-  {name:'Carly S.',bio:'Видео, друзья и весёлые идеи',tag:'CS'},
-  {name:'Freddie B.',bio:'Техника и съёмка',tag:'FB'},
-  {name:'Andre H.',bio:'Музыка и творчество',tag:'AH'}
-];
-
-
-/* =========================
-   ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
-========================= */
-
-function go(tab) {
-  document.querySelectorAll('.page').forEach(page => {
-    page.classList.toggle('active', page.id === tab);
-  });
-
-  document.querySelectorAll('.tab').forEach(button => {
-    button.classList.toggle('active', button.dataset.tab === tab);
-  });
-
-  if (tab === 'profile') renderProfile();
-  if (tab === 'friends') renderFriends();
-
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-
-/* =========================
-   ПРОФИЛЬ И АВАТАР
-========================= */
-
-function avatarEl(target) {
-  const element = $(target);
-  if (!element) return;
-
-  element.innerHTML = '';
-
-  if (data.profile.avatar) {
-    const image = document.createElement('img');
-    image.src = data.profile.avatar;
-    element.append(image);
-  } else {
-    element.textContent =
-      (data.profile.name || 'IM').slice(0,2).toUpperCase();
-  }
-}
-
-function sync() {
-  $('hello').textContent = data.profile.name
-    ? 'Привет, ' + data.profile.name + '! 👋'
-    : 'Привет! Добро пожаловать 👋';
-
-  $('miniName').textContent = data.profile.name || 'Новый пользователь';
-  $('miniBio').textContent = data.profile.bio || 'Заполни профиль!';
-  $('miniPosts').textContent = data.posts.length;
-  $('miniFriends').textContent = data.friends.length;
-
-  avatarEl('miniAvatar');
-  avatarEl('bigAvatar');
-  avatarEl('launchAvatar');
-  avatarEl('composeAvatar');
-}
-
-function saveProfile() {
-  const name = $('nameInput').value.trim();
-
-  if (!name) {
-    alert('Введи имя пользователя.');
-    return;
-  }
-
-  data.profile.name = name;
-  data.profile.bio = $('bioInput').value.trim();
-
-  const file = $('avatarInput').files[0];
-
-  const done = () => {
-    save();
-    sync();
-    renderProfile();
-    $('saveStatus').textContent = 'Сохранено!';
-  };
-
-  if (file) {
-    if (file.size > 2 * 1024 * 1024) {
-      alert('Выбери фото меньше 2 МБ.');
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      data.profile.avatar = reader.result;
-      done();
-    };
-
-    reader.readAsDataURL(file);
-  } else {
-    done();
-  }
-}
-
-function renderProfile() {
-  $('nameInput').value = data.profile.name || '';
-  $('bioInput').value = data.profile.bio || '';
-
-  $('profileTitle').textContent =
-    data.profile.name || 'Мой профиль';
-
-  $('profileBioText').textContent =
-    data.profile.bio || 'Расскажи немного о себе.';
-
-  renderFeeds();
-}
-
-
-/* =========================
-   СОЗДАНИЕ ПУБЛИКАЦИЙ
-========================= */
-
-let selectedEmoji = '';
-
-function openComposer() {
-  if (!data.profile.name) {
-    alert('Сначала зайди в «Мой профиль» и сохрани имя.');
-    go('profile');
-    return;
-  }
-
-  $('composeName').textContent = data.profile.name;
-  avatarEl('composeAvatar');
-
-  $('postText').value = '';
-  $('moodText').value = '';
-  $('postImage').value = '';
-  $('imageName').textContent = '';
-
-  selectedEmoji = '';
-
-  document.querySelectorAll('.emoji-choice').forEach(button => {
-    button.classList.remove('selected');
-  });
-
-  $('composerModal').classList.add('open');
-}
-
-function closeComposer() {
-  $('composerModal').classList.remove('open');
-}
-
-document.querySelectorAll('.emoji-choice').forEach(button => {
-  button.addEventListener('click', () => {
-    selectedEmoji =
-      selectedEmoji === button.dataset.emoji
-        ? ''
-        : button.dataset.emoji;
-
-    document.querySelectorAll('.emoji-choice').forEach(item => {
-      item.classList.toggle(
-        'selected',
-        item.dataset.emoji === selectedEmoji
-      );
-    });
-  });
+db.auth.getSession().then(({data,error})=>{
+  if (!error && data.session?.user) openAccount(data.session.user);
 });
-
-$('postImage').addEventListener('change', () => {
-  $('imageName').textContent = $('postImage').files[0]
-    ? '📎 ' + $('postImage').files[0].name
-    : '';
-});
-
-function publish() {
-  if (!data.profile.name) {
-    alert('Сначала сохрани имя в профиле.');
-    closeComposer();
-    go('profile');
-    return;
-  }
-
-  const text = $('postText').value.trim();
-  const file = $('postImage').files[0];
-  const mood = $('moodText').value.trim();
-
-  if (!text && !file && !mood && !selectedEmoji) {
-    alert('Добавь текст, настроение или фотографию.');
-    return;
-  }
-
-  const finish = image => {
-    data.posts.unshift({
-      id:Date.now(),
-      text,
-      img:image,
-      mood,
-      emoji:selectedEmoji,
-      date:new Date().toLocaleString('ru-RU'),
-      likes:0,
-      comments:[]
-    });
-
-    save();
-    closeComposer();
-    renderFeeds();
-    go('home');
-  };
-
-  if (file) {
-    if (file.size > 2 * 1024 * 1024) {
-      alert('Для демоверсии выбери фото меньше 2 МБ.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => finish(reader.result);
-    reader.readAsDataURL(file);
-  } else {
-    finish('');
-  }
-}
-
-
-/* =========================
-   ЛЕНТА И КОММЕНТАРИИ
-========================= */
-
-function makePost(post, owner = false) {
-  const element = document.createElement('article');
-  element.className = 'feed-post';
-
-  const head = document.createElement('div');
-  head.className = 'post-head';
-
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-  avatar.textContent =
-    (data.profile.name || 'IM').slice(0,2).toUpperCase();
-
-  if (data.profile.avatar) {
-    const image = document.createElement('img');
-    image.src = data.profile.avatar;
-    avatar.textContent = '';
-    avatar.append(image);
-  }
-
-  const who = document.createElement('div');
-  const name = document.createElement('b');
-  name.textContent = data.profile.name || 'Пользователь';
-
-  const date = document.createElement('div');
-  date.className = 'small';
-  date.textContent = post.date;
-
-  who.append(name,date);
-  head.append(avatar,who);
-  element.append(head);
-
-  if (post.mood || post.emoji) {
-    const mood = document.createElement('p');
-    mood.textContent =
-      (post.emoji || '') + (post.mood ? ' ' + post.mood : '');
-    element.append(mood);
-  }
-
-  if (post.text) {
-    const paragraph = document.createElement('p');
-    paragraph.style.whiteSpace = 'pre-wrap';
-    paragraph.textContent = post.text;
-    element.append(paragraph);
-  }
-
-  if (post.img) {
-    const image = document.createElement('img');
-    image.className = 'post-photo';
-    image.src = post.img;
-    image.alt = 'Фото в публикации';
-    element.append(image);
-  }
-
-  const actions = document.createElement('div');
-  actions.className = 'post-actions';
-
-  const like = document.createElement('button');
-  like.textContent = '♥ Нравится · ' + (post.likes || 0);
-
-  like.onclick = () => {
-    post.likes = (post.likes || 0) + 1;
-    save();
-    renderFeeds();
-  };
-
-  actions.append(like);
-
-  if (owner) {
-    const del = document.createElement('button');
-    del.textContent = 'Удалить';
-
-    del.onclick = () => {
-      if (confirm('Удалить публикацию?')) {
-        data.posts = data.posts.filter(item => item.id !== post.id);
-        save();
-        renderFeeds();
-      }
-    };
-
-    actions.append(del);
-  }
-
-  element.append(actions);
-
-  (post.comments || []).forEach(comment => {
-    const line = document.createElement('div');
-    line.className = 'comment';
-
-    const bold = document.createElement('b');
-    bold.textContent = comment.name + ': ';
-
-    line.append(bold,document.createTextNode(comment.text));
-    element.append(line);
-  });
-
-  const row = document.createElement('div');
-  row.className = 'row';
-  row.style.marginTop = '9px';
-
-  const input = document.createElement('input');
-  input.placeholder = 'Комментарий';
-  input.maxLength = 250;
-  input.style.margin = '0';
-
-  const send = document.createElement('button');
-  send.className = 'btn light';
-  send.textContent = 'Ответить';
-
-  send.onclick = () => {
-    const text = input.value.trim();
-    if (!text) return;
-
-    if (!post.comments) post.comments = [];
-
-    post.comments.push({
-      name:data.profile.name || 'Пользователь',
-      text
-    });
-
-    save();
-    renderFeeds();
-  };
-
-  row.append(input,send);
-  element.append(row);
-
-  return element;
-}
-
-function renderFeeds() {
-  $('homeFeed').innerHTML = '';
-  $('myFeed').innerHTML = '';
-
-  if (!data.posts.length) {
-    $('homeFeed').innerHTML =
-      '<div class="panel empty">🌈 Лента пока пустая. Опубликуй первый пост!</div>';
-
-    $('myFeed').innerHTML =
-      '<div class="empty">У тебя пока нет публикаций.</div>';
-  }
-
-  data.posts.forEach(post => {
-    $('homeFeed').append(makePost(post,true));
-    $('myFeed').append(makePost(post,true));
-  });
-
-  sync();
-}
-
-
-/* =========================
-   ДРУЗЬЯ
-========================= */
-
-function renderFriends() {
-  $('friendList').innerHTML = '';
-
-  sampleFriends.forEach(friend => {
-    const row = document.createElement('div');
-    row.className = 'person';
-
-    const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = friend.tag;
-
-    const info = document.createElement('div');
-    const name = document.createElement('b');
-    name.textContent = friend.name;
-
-    const bio = document.createElement('div');
-    bio.className = 'small';
-    bio.textContent = friend.bio;
-
-    info.append(name,bio);
-
-    const button = document.createElement('button');
-    button.className = 'btn light';
-
-    const updateButton = () => {
-      button.textContent = data.friends.includes(friend.name)
-        ? 'Вы подписаны ✓'
-        : 'Добавить';
-    };
-
-    updateButton();
-
-    button.onclick = () => {
-      if (data.friends.includes(friend.name)) {
-        data.friends = data.friends.filter(name => name !== friend.name);
-      } else {
-        data.friends.push(friend.name);
-      }
-
-      save();
-      updateButton();
-      sync();
-    };
-
-    row.append(avatar,info,button);
-    $('friendList').append(row);
-  });
-}
-
-
-/* =========================
-   СБРОС ДЕМО-ДАННЫХ
-========================= */
-
-function resetAll() {
-  if (confirm('Точно сбросить профиль и публикации в этом браузере?')) {
-    localStorage.removeItem(KEY);
-    location.reload();
-  }
-}
-
-
-/* =========================
-   ПЕРВОНАЧАЛЬНЫЙ ЗАПУСК
-========================= */
-
-sync();
-renderFeeds();
-renderFriends();
-
 </script>
 </body>
 </html>
