@@ -105,13 +105,13 @@ textarea.field{resize:vertical;min-height:90px}
 .person-name{font-weight:900}
 .person-name small{display:block;color:var(--muted);font-weight:600}
 .post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.post-image{
- width:100%;max-height:520px;object-fit:contain;background:#f7f4fb;
- border-radius:15px;margin-top:12px;
-}
 .post-mood{
  margin-top:10px;padding:10px 13px;background:#f7f2ff;
  border-radius:13px;color:#7655a8;font-weight:800;
+}
+.post-image{
+ width:100%;max-height:520px;object-fit:contain;background:#f7f4fb;
+ border-radius:15px;margin-top:12px;
 }
 .post-actions{
  display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;
@@ -247,17 +247,18 @@ hr{border:0;border-top:1px solid var(--border);margin:15px}
   <div class="logo">Imatvey<span>.com</span> ✦</div>
   <div class="tagline">Your world. Your people.</div>
   <p>Твоё пространство. Твои друзья. Твои истории.</p>
-  <button class="btn" onclick="showAuth('login')">Log In</button>
-  <button class="btn pink" onclick="showAuth('signup')">Sign Up</button>
+  <button class="btn" type="button" onclick="showAuth('login')">Log In</button>
+  <button class="btn pink" type="button" onclick="showAuth('signup')">Sign Up</button>
+
   <div id="authBox" class="auth-card hidden">
    <h2 id="authTitle">Войти</h2>
    <input id="authName" class="field hidden" placeholder="Как тебя зовут?">
    <input id="authUsername" class="field hidden" placeholder="Придумай username">
    <input id="authEmail" class="field" type="email" placeholder="Email">
    <input id="authPassword" class="field" type="password" placeholder="Пароль">
-   <button class="btn" style="width:100%" onclick="submitAuth()">Продолжить</button>
+   <button id="authSubmit" class="btn" style="width:100%" type="button" onclick="submitAuth()">Продолжить</button>
    <p class="muted" id="authHint"></p>
-   <button class="btn light small" onclick="backLanding()">Назад</button>
+   <button class="btn light small" type="button" onclick="backLanding()">Назад</button>
   </div>
  </div>
 </section>
@@ -266,9 +267,9 @@ hr{border:0;border-top:1px solid var(--border);margin:15px}
  <header class="topbar">
   <div class="topbrand" onclick="navigate('home')">Imatvey<span>.com</span> ✦</div>
   <div class="top-right">
-   <button class="btn light small" onclick="navigate('notifications')">🔔 <span id="notificationCount"></span></button>
+   <button class="btn light small" type="button" onclick="navigate('notifications')">🔔 <span id="notificationCount"></span></button>
    <div id="topAvatar" class="avatar">I</div>
-   <button class="btn light small" onclick="logout()">Выйти</button>
+   <button class="btn light small" type="button" onclick="logout()">Выйти</button>
   </div>
  </header>
  <div class="layout">
@@ -293,12 +294,11 @@ hr{border:0;border-top:1px solid var(--border);margin:15px}
  </div>
 </section>
 
-<!-- ОКНО СОЗДАНИЯ ПУБЛИКАЦИИ -->
 <div id="postModal" class="modal-backdrop hidden" onclick="if(event.target===this)closePostModal()">
  <div class="post-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-header">
    <h2 id="modalTitle">✨ Create a post!</h2>
-   <button class="modal-close" onclick="closePostModal()" aria-label="Закрыть">×</button>
+   <button class="modal-close" type="button" onclick="closePostModal()" aria-label="Закрыть">×</button>
   </div>
   <div class="composer-user">
    <div id="composerAvatar" class="avatar">I</div>
@@ -330,8 +330,8 @@ hr{border:0;border-top:1px solid var(--border);margin:15px}
   </div>
   <img id="photoPreview" class="hidden" alt="Предпросмотр фотографии">
   <div class="modal-footer">
-   <button class="btn light" onclick="closePostModal()">Отмена</button>
-   <button class="btn pink" id="publishButton" onclick="createPost()">Post ✨</button>
+   <button class="btn light" type="button" onclick="closePostModal()">Отмена</button>
+   <button class="btn pink" type="button" id="publishButton" onclick="createPost()">Post ✨</button>
   </div>
  </div>
 </div>
@@ -339,32 +339,50 @@ hr{border:0;border-top:1px solid var(--border);margin:15px}
 <div id="toast" class="toast hidden"></div>
 
 <script>
+'use strict';
+
 const SUPABASE_URL='https://ttqddxooobhhlpuuwgga.supabase.co';
 const SUPABASE_KEY='sb_publishable_zz_sIZa7vaCbrQkt5Gpo4A_S2N-0K_u';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null,myProfile=null,currentPage='home';
-let activeChat=null,activeChatProfile=null;
-let realtimeMessages=null,realtimeNotifications=null;
-let toastTimer=null,searchTimer=null,selectedMoodEmoji='';
+let currentUser=null;
+let myProfile=null;
+let currentPage='home';
+let activeChat=null;
+let activeChatProfile=null;
+let realtimeMessages=null;
+let realtimeNotifications=null;
+let toastTimer=null;
+let searchTimer=null;
+let selectedMoodEmoji='';
+
 const $=id=>document.getElementById(id);
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
 const initials=name=>(name||'?').trim().slice(0,1).toUpperCase();
 
 function toast(message){
  $('toast').textContent=message;
  $('toast').classList.remove('hidden');
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200);
+ toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500);
 }
+
 function formatDate(value){
  return new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
 }
-function avatar(profile,size=''){
+
+function avatar(profile){
  const letter=initials(profile?.display_name||profile?.username);
- if(profile?.avatar_url)return `<img class="avatar ${size}" src="${esc(profile.avatar_url)}" alt="Аватар">`;
- return `<div class="avatar ${size}">${esc(letter)}</div>`;
+ if(profile?.avatar_url){
+  return `<img class="avatar" src="${esc(profile.avatar_url)}" alt="Аватар">`;
+ }
+ return `<div class="avatar">${esc(letter)}</div>`;
 }
+
 async function mediaUrl(path){
  if(!path)return '';
  if(/^https?:\/\//i.test(path))return path;
@@ -373,86 +391,219 @@ async function mediaUrl(path){
  return data?.signedUrl||'';
 }
 
-/* AUTH */
+/* AUTHENTICATION */
+
 function showAuth(mode){
- $('authBox').classList.remove('hidden');
  const signup=mode==='signup';
+ $('authBox').classList.remove('hidden');
  $('authTitle').textContent=signup?'Создать аккаунт':'Войти';
  $('authName').classList.toggle('hidden',!signup);
  $('authUsername').classList.toggle('hidden',!signup);
- $('authHint').textContent=signup?'После регистрации может потребоваться подтверждение email.':'Войди в свой аккаунт Imatvey.com.';
+ $('authHint').textContent=signup
+  ?'После регистрации может потребоваться подтверждение email.'
+  :'Войди в свой аккаунт Imatvey.com.';
+ $('authSubmit').textContent=signup?'Зарегистрироваться':'Войти';
 }
-function backLanding(){$('authBox').classList.add('hidden')}
+
+function backLanding(){
+ $('authBox').classList.add('hidden');
+}
+
 async function submitAuth(){
- const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ const email=$('authEmail').value.trim();
+ const password=$('authPassword').value;
  const signup=$('authTitle').textContent==='Создать аккаунт';
- if(!email||!password){toast('Заполни email и пароль');return}
- if(password.length<6){toast('Пароль должен содержать минимум 6 символов');return}
- let result;
- if(signup){
-  const displayName=$('authName').value.trim();
-  const username=$('authUsername').value.trim().replace(/^@/,'').toLowerCase();
-  if(!displayName||!username){toast('Укажи имя и username');return}
-  if(!/^[a-z0-9_.]{3,24}$/.test(username)){toast('Username: 3–24 символа, латиница, цифры, _ или .');return}
-  result=await db.auth.signUp({email,password,options:{data:{display_name:displayName,username}}});
- }else result=await db.auth.signInWithPassword({email,password});
- if(result.error){toast(result.error.message);return}
- if(signup&&!result.data.session){toast('Проверь почту и подтверди регистрацию. Затем войди.');return}
- toast(signup?'Аккаунт создан!':'С возвращением!');
- await openAccount(result.data.user);
+
+ if(!email||!password){
+  toast('Заполни email и пароль');
+  return;
+ }
+ if(password.length<6){
+  toast('Пароль должен содержать минимум 6 символов');
+  return;
+ }
+
+ const button=$('authSubmit');
+ button.disabled=true;
+ button.textContent='Подожди...';
+
+ try{
+  let result;
+
+  if(signup){
+   const displayName=$('authName').value.trim();
+   const username=$('authUsername').value.trim().replace(/^@/,'').toLowerCase();
+
+   if(!displayName||!username){
+    toast('Укажи имя и username');
+    return;
+   }
+
+   if(!/^[a-z0-9_.]{3,24}$/.test(username)){
+    toast('Username: 3–24 символа, латиница, цифры, _ или .');
+    return;
+   }
+
+   result=await db.auth.signUp({
+    email,
+    password,
+    options:{data:{display_name:displayName,username}}
+   });
+  }else{
+   result=await db.auth.signInWithPassword({email,password});
+  }
+
+  if(result.error){
+   toast(result.error.message);
+   return;
+  }
+
+  if(signup&&!result.data.session){
+   toast('Проверь почту и подтверди регистрацию. Затем войди.');
+   $('authHint').textContent='Мы отправили письмо для подтверждения email.';
+   return;
+  }
+
+  if(result.data.user){
+   await openAccount(result.data.user);
+  }
+
+ }catch(error){
+  console.error(error);
+  toast('Ошибка авторизации: '+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent=signup?'Зарегистрироваться':'Войти';
+ }
 }
+
 async function ensureProfile(user){
  let {data,error}=await db.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(error)throw error;
- if(data){myProfile=data;return data}
+
+ if(data){
+  myProfile=data;
+  return data;
+ }
+
  const meta=user.user_metadata||{};
- let base=(meta.username||user.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,18)||'user';
- const profile={id:user.id,username:base+'_'+user.id.slice(0,5),display_name:meta.display_name||base,bio:'',avatar_url:null};
+ const base=(meta.username||user.email?.split('@')[0]||'user')
+  .toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,18)||'user';
+
+ const profile={
+  id:user.id,
+  username:base+'_'+user.id.slice(0,5),
+  display_name:meta.display_name||base,
+  bio:'',
+  avatar_url:null
+ };
+
  const inserted=await db.from('profiles').insert(profile).select().single();
  if(inserted.error)throw inserted.error;
- myProfile=inserted.data;return myProfile;
-}
-async function openAccount(user){
- currentUser=user;
- try{
-  await ensureProfile(user);
-  $('landing').classList.add('hidden');$('app').classList.remove('hidden');
-  await updateTopBar();startRealtime();await navigate('home');
- }catch(error){console.error(error);toast('Не удалось загрузить профиль: '+error.message)}
-}
-async function updateTopBar(){
- const url=await mediaUrl(myProfile?.avatar_url);
- $('topAvatar').innerHTML=url?`<img src="${esc(url)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:esc(initials(myProfile?.display_name));
-}
-async function logout(){
- if(realtimeMessages)db.removeChannel(realtimeMessages);
- if(realtimeNotifications)db.removeChannel(realtimeNotifications);
- await db.auth.signOut();
- currentUser=null;myProfile=null;activeChat=null;
- $('app').classList.add('hidden');$('landing').classList.remove('hidden');backLanding();
+
+ myProfile=inserted.data;
+ return myProfile;
 }
 
-/* REALTIME + NAVIGATION */
+async function openAccount(user){
+ currentUser=user;
+
+ try{
+  await ensureProfile(user);
+  $('landing').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await updateTopBar();
+  startRealtime();
+  await navigate('home');
+ }catch(error){
+  console.error(error);
+  toast('Не удалось загрузить профиль: '+error.message);
+ }
+}
+
+async function updateTopBar(){
+ const url=await mediaUrl(myProfile?.avatar_url);
+ $('topAvatar').innerHTML=url
+  ?`<img src="${esc(url)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover" alt="">`
+  :esc(initials(myProfile?.display_name));
+}
+
+async function logout(){
+ if(realtimeMessages)await db.removeChannel(realtimeMessages);
+ if(realtimeNotifications)await db.removeChannel(realtimeNotifications);
+
+ await db.auth.signOut();
+
+ currentUser=null;
+ myProfile=null;
+ activeChat=null;
+
+ $('app').classList.add('hidden');
+ $('landing').classList.remove('hidden');
+ backLanding();
+}
+
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(session?.user&&!currentUser){
+  await openAccount(session.user);
+ }
+ if(!session?.user&&currentUser){
+  currentUser=null;
+  myProfile=null;
+  $('app').classList.add('hidden');
+  $('landing').classList.remove('hidden');
+ }
+});
+
+/* REALTIME */
+
 function startRealtime(){
  if(realtimeMessages)db.removeChannel(realtimeMessages);
  if(realtimeNotifications)db.removeChannel(realtimeNotifications);
+
  realtimeMessages=db.channel('messages-live')
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
-   if(activeChat&&(payload.new.sender_id===activeChat||payload.new.receiver_id===activeChat))loadChatMessages();
+  .on('postgres_changes',{
+   event:'INSERT',schema:'public',table:'messages'
+  },payload=>{
+   if(activeChat&&(payload.new.sender_id===activeChat||payload.new.receiver_id===activeChat)){
+    loadChatMessages();
+   }
   }).subscribe();
+
  realtimeNotifications=db.channel('notifications-live')
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${currentUser.id}`},()=>{
-   loadNotificationCount();if(currentPage==='notifications')renderNotifications();
+  .on('postgres_changes',{
+   event:'INSERT',schema:'public',table:'notifications',
+   filter:`user_id=eq.${currentUser.id}`
+  },()=>{
+   loadNotificationCount();
+   if(currentPage==='notifications')renderNotifications();
   }).subscribe();
+
  loadNotificationCount();
 }
+
 async function loadNotificationCount(){
- const {count}=await db.from('notifications').select('*',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('is_read',false);
- $('notificationCount').textContent=count?count:'';
+ const {count,error}=await db.from('notifications')
+  .select('*',{count:'exact',head:true})
+  .eq('user_id',currentUser.id)
+  .eq('is_read',false);
+
+ if(!error)$('notificationCount').textContent=count?count:'';
 }
+
+/* NAVIGATION */
+
 async function navigate(page){
- currentPage=page;activeChat=null;activeChatProfile=null;
- document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(!currentUser)return;
+
+ currentPage=page;
+ activeChat=null;
+ activeChatProfile=null;
+
+ document.querySelectorAll('.navitem').forEach(button=>{
+  button.classList.toggle('active',button.dataset.page===page);
+ });
+
  if(page==='home')return renderHome();
  if(page==='people')return renderPeople();
  if(page==='friends')return renderFriends();
@@ -461,72 +612,145 @@ async function navigate(page){
  if(page==='notifications')return renderNotifications();
  if(page==='settings')return renderSettings();
 }
-function setMain(html){$('main').innerHTML=html}
+
+function setMain(html){
+ $('main').innerHTML=html;
+}
+
 async function getProfileMap(ids){
  if(!ids.length)return {};
  const {data}=await db.from('profiles').select('*').in('id',ids);
- return Object.fromEntries((data||[]).map(p=>[p.id,p]));
+ return Object.fromEntries((data||[]).map(profile=>[profile.id,profile]));
 }
 
-/* POST COMPOSER */
+/* CREATE POST */
+
 function openPostModal(){
- if(!currentUser){toast('Сначала войди в аккаунт');return}
+ if(!currentUser){
+  toast('Сначала войди в аккаунт');
+  return;
+ }
+
  selectedMoodEmoji='';
  $('composerText').value='';
  $('composerMood').value='';
  $('postFile').value='';
  $('photoPreview').src='';
  $('photoPreview').classList.add('hidden');
- document.querySelectorAll('.mood-emoji').forEach(b=>b.classList.remove('selected'));
+
+ document.querySelectorAll('.mood-emoji').forEach(button=>{
+  button.classList.remove('selected');
+ });
+
  $('composerName').textContent=myProfile?.display_name||'Пользователь';
  $('composerAvatar').innerHTML=avatar(myProfile);
  $('postModal').classList.remove('hidden');
  $('composerText').focus();
 }
-function closePostModal(){$('postModal').classList.add('hidden')}
+
+function closePostModal(){
+ $('postModal').classList.add('hidden');
+}
+
 document.querySelectorAll('.mood-emoji').forEach(button=>{
  button.addEventListener('click',()=>{
   selectedMoodEmoji=button.dataset.emoji;
-  document.querySelectorAll('.mood-emoji').forEach(b=>b.classList.toggle('selected',b===button));
+  document.querySelectorAll('.mood-emoji').forEach(item=>{
+   item.classList.toggle('selected',item===button);
+  });
  });
 });
+
 $('postFile').addEventListener('change',()=>{
  const file=$('postFile').files[0];
- if(!file){$('photoPreview').classList.add('hidden');return}
- if(!file.type.startsWith('image/')){toast('Можно загрузить только изображение');$('postFile').value='';return}
- if(file.size>8*1024*1024){toast('Файл слишком большой. Максимум 8 МБ');$('postFile').value='';return}
+
+ if(!file){
+  $('photoPreview').classList.add('hidden');
+  return;
+ }
+
+ if(!file.type.startsWith('image/')){
+  toast('Можно загрузить только изображение');
+  $('postFile').value='';
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  toast('Файл слишком большой. Максимум 8 МБ');
+  $('postFile').value='';
+  return;
+ }
+
  $('photoPreview').src=URL.createObjectURL(file);
  $('photoPreview').classList.remove('hidden');
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePostModal()});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closePostModal();
+});
 
 async function createPost(){
  const content=$('composerText').value.trim();
  const mood=$('composerMood').value.trim();
  const file=$('postFile').files[0];
- if(!content&&!file&&!mood){toast('Добавь текст, настроение или фотографию');return}
- if(file&&(!file.type.startsWith('image/')||file.size>8*1024*1024)){toast('Выбери изображение до 8 МБ');return}
+
+ if(!content&&!file&&!mood&&!selectedMoodEmoji){
+  toast('Добавь текст, настроение, смайлик или фотографию');
+  return;
+ }
+
+ if(file&&(!file.type.startsWith('image/')||file.size>8*1024*1024)){
+  toast('Выбери изображение до 8 МБ');
+  return;
+ }
+
  const button=$('publishButton');
- button.disabled=true;button.textContent='Публикуем...';
+ button.disabled=true;
+ button.textContent='Публикуем...';
+
  try{
   let imagePath=null;
+
   if(file){
-   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const ext=(file.name.split('.').pop()||'jpg')
+    .toLowerCase().replace(/[^a-z0-9]/g,'');
+
    imagePath=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-   const upload=await db.storage.from('user-media').upload(imagePath,file,{upsert:false,contentType:file.type});
+
+   const upload=await db.storage.from('user-media').upload(imagePath,file,{
+    upsert:false,
+    contentType:file.type
+   });
+
    if(upload.error)throw upload.error;
   }
+
   const {error}=await db.from('posts').insert({
-   user_id:currentUser.id,content,mood,emoji:selectedMoodEmoji,
-   image_url:imagePath,media_type:imagePath?'image':'text'
+   user_id:currentUser.id,
+   content,
+   mood,
+   emoji:selectedMoodEmoji,
+   image_url:imagePath,
+   media_type:imagePath?'image':'text'
   });
+
   if(error)throw error;
-  closePostModal();toast('Публикация добавлена! ✨');await renderHome();
- }catch(error){toast('Не удалось опубликовать: '+error.message)}
- finally{button.disabled=false;button.textContent='Post ✨'}
+
+  closePostModal();
+  toast('Публикация добавлена! ✨');
+  await renderHome();
+
+ }catch(error){
+  console.error(error);
+  toast('Не удалось опубликовать: '+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent='Post ✨';
+ }
 }
+
 function postComposer(){
- return `<button class="create-trigger" onclick="openPostModal()">
+ return `<button class="create-trigger" type="button" onclick="openPostModal()">
   ${avatar(myProfile)}
   <span class="trigger-text">✨ Что нового? Нажми, чтобы создать публикацию...</span>
   <span class="trigger-plus">＋</span>
@@ -534,265 +758,675 @@ function postComposer(){
 }
 
 /* FEED */
+
 async function renderHome(){
  setMain(postComposer()+'<div id="feed"><div class="empty">Загружаю публикации...</div></div>');
- const {data,error}=await db.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
- if(error){$('feed').innerHTML=`<div class="panel">${esc(error.message)}</div>`;return}
- const ids=[...new Set((data||[]).map(p=>p.user_id))];
+
+ const {data,error}=await db.from('posts')
+  .select('*')
+  .order('created_at',{ascending:false})
+  .limit(50);
+
+ if(error){
+  $('feed').innerHTML=`<div class="panel">${esc(error.message)}</div>`;
+  return;
+ }
+
+ const ids=[...new Set((data||[]).map(post=>post.user_id))];
  const profiles=await getProfileMap(ids);
- $('feed').innerHTML=data?.length?(await Promise.all(data.map(p=>postHTML(p,profiles[p.user_id])))).join(''):'<div class="panel empty">Пока нет публикаций. Стань первым! ✨</div>';
+
+ $('feed').innerHTML=data?.length
+  ?(await Promise.all(data.map(post=>postHTML(post,profiles[post.user_id])))).join('')
+  :'<div class="panel empty">Пока нет публикаций. Стань первым! ✨</div>';
 }
+
 async function postHTML(post,profile){
  const image=await mediaUrl(post.image_url);
- const {count:likes}=await db.from('likes').select('*',{count:'exact',head:true}).eq('post_id',post.id);
- const {data:mine}=await db.from('likes').select('id').eq('post_id',post.id).eq('user_id',currentUser.id).maybeSingle();
- const {count:comments}=await db.from('comments').select('*',{count:'exact',head:true}).eq('post_id',post.id);
+
+ const {count:likes}=await db.from('likes')
+  .select('*',{count:'exact',head:true}).eq('post_id',post.id);
+
+ const {data:mine}=await db.from('likes')
+  .select('id').eq('post_id',post.id).eq('user_id',currentUser.id).maybeSingle();
+
+ const {count:comments}=await db.from('comments')
+  .select('*',{count:'exact',head:true}).eq('post_id',post.id);
+
  return `<article class="post" id="post-${post.id}">
-  <div class="post-head">${avatar(profile)}<div class="person-info">
-   <div class="person-name">${esc(profile?.display_name||'Пользователь')}</div>
-   <small class="muted">@${esc(profile?.username||'user')} · ${formatDate(post.created_at)}</small>
-  </div>
-  ${post.user_id===currentUser.id?`<button class="btn light small" onclick="deletePost('${post.id}')">Удалить</button>`:''}
+  <div class="post-head">
+   ${avatar(profile)}
+   <div class="person-info">
+    <div class="person-name">${esc(profile?.display_name||'Пользователь')}</div>
+    <small class="muted">@${esc(profile?.username||'user')} · ${formatDate(post.created_at)}</small>
+   </div>
+   ${post.user_id===currentUser.id
+    ?`<button class="btn light small" type="button" onclick="deletePost('${post.id}')">Удалить</button>`
+    :''}
   </div>
   ${post.content?`<div class="post-content">${esc(post.content)}</div>`:''}
   ${post.mood?`<div class="post-mood">💭 ${esc(post.mood)}</div>`:''}
   ${post.emoji?`<div style="font-size:28px;margin-top:8px">${esc(post.emoji)}</div>`:''}
   ${image?`<img class="post-image" src="${esc(image)}" alt="Фото публикации">`:''}
   <div class="post-actions">
-   <button onclick="toggleLike('${post.id}')">${mine?'💜':'🤍'} ${likes||0}</button>
-   <button onclick="toggleComments('${post.id}')">💬 ${comments||0}</button>
-   <button onclick="openProfile('${post.user_id}')">👤 Профиль</button>
+   <button type="button" onclick="toggleLike('${post.id}')">${mine?'💜':'🤍'} ${likes||0}</button>
+   <button type="button" onclick="toggleComments('${post.id}')">💬 ${comments||0}</button>
+   <button type="button" onclick="openProfile('${post.user_id}')">👤 Профиль</button>
   </div>
   <div id="comments-${post.id}" class="hidden"></div>
  </article>`;
 }
+
 async function deletePost(id){
  if(!confirm('Удалить эту публикацию?'))return;
- const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',currentUser.id);
- if(error){toast(error.message);return}
- toast('Публикация удалена');renderHome();
-}
-async function toggleLike(postId){
- const {data:existing}=await db.from('likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
- let result;
- if(existing)result=await db.from('likes').delete().eq('id',existing.id);
- else result=await db.from('likes').insert({post_id:postId,user_id:currentUser.id});
- if(result.error){toast(result.error.message);return}
+
+ const {error}=await db.from('posts').delete()
+  .eq('id',id).eq('user_id',currentUser.id);
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ toast('Публикация удалена');
  renderHome();
 }
+
+async function toggleLike(postId){
+ const {data:existing}=await db.from('likes')
+  .select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
+
+ let result;
+
+ if(existing){
+  result=await db.from('likes').delete().eq('id',existing.id);
+ }else{
+  result=await db.from('likes').insert({post_id:postId,user_id:currentUser.id});
+ }
+
+ if(result.error){
+  toast(result.error.message);
+  return;
+ }
+
+ renderHome();
+}
+
 async function toggleComments(postId){
  const box=$('comments-'+postId);
- if(!box.classList.contains('hidden')){box.classList.add('hidden');return}
- box.classList.remove('hidden');box.innerHTML='<div class="muted">Загрузка комментариев...</div>';
- const {data,error}=await db.from('comments').select('*').eq('post_id',postId).order('created_at');
- if(error){box.innerHTML=esc(error.message);return}
- const profiles=await getProfileMap([...new Set((data||[]).map(c=>c.user_id))]);
- box.innerHTML=(data||[]).map(c=>`<div class="comment"><strong>${esc(profiles[c.user_id]?.display_name||'Пользователь')}</strong><br>${esc(c.content)}</div>`).join('')
-  +`<div class="comment-form"><input id="comment-${postId}" class="field" placeholder="Написать комментарий..."><button class="btn small" onclick="sendComment('${postId}')">➤</button></div>`;
+
+ if(!box.classList.contains('hidden')){
+  box.classList.add('hidden');
+  return;
+ }
+
+ box.classList.remove('hidden');
+ box.innerHTML='<div class="muted">Загрузка комментариев...</div>';
+
+ const {data,error}=await db.from('comments')
+  .select('*').eq('post_id',postId).order('created_at');
+
+ if(error){
+  box.innerHTML=esc(error.message);
+  return;
+ }
+
+ const profiles=await getProfileMap([...new Set((data||[]).map(comment=>comment.user_id))]);
+
+ box.innerHTML=(data||[]).map(comment=>
+  `<div class="comment"><strong>${esc(profiles[comment.user_id]?.display_name||'Пользователь')}</strong><br>${esc(comment.content)}</div>`
+ ).join('')
+ +`<div class="comment-form">
+   <input id="comment-${postId}" class="field" placeholder="Написать комментарий...">
+   <button class="btn small" type="button" onclick="sendComment('${postId}')">➤</button>
+  </div>`;
 }
+
 async function sendComment(postId){
- const input=$('comment-'+postId),content=input.value.trim();if(!content)return;
- const {error}=await db.from('comments').insert({post_id:postId,user_id:currentUser.id,content});
- if(error){toast(error.message);return}
- const box=$('comments-'+postId);box.classList.add('hidden');
+ const input=$('comment-'+postId);
+ const content=input.value.trim();
+
+ if(!content)return;
+
+ const {error}=await db.from('comments').insert({
+  post_id:postId,user_id:currentUser.id,content
+ });
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ const box=$('comments-'+postId);
+ box.classList.add('hidden');
  await toggleComments(postId);
 }
 
-/* PEOPLE SEARCH */
+/* PEOPLE */
+
 async function renderPeople(){
  setMain(`<div class="panel">
   <div class="panel-title">🔎 Найти людей</div>
   <p class="muted">Ищи по имени или @username.</p>
-  <div class="search-row"><input id="peopleSearch" class="field" placeholder="Например, Alex или @alex123" oninput="schedulePeopleSearch()"><button class="btn" onclick="searchPeople()">Найти</button></div>
+  <div class="search-row">
+   <input id="peopleSearch" class="field" placeholder="Например, Alex или @alex123" oninput="schedulePeopleSearch()">
+   <button class="btn" type="button" onclick="searchPeople()">Найти</button>
+  </div>
   <div id="peopleResults" class="muted">Начни вводить имя, чтобы найти пользователей.</div>
  </div>`);
+
  $('peopleSearch').focus();
 }
-function schedulePeopleSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(searchPeople,350)}
+
+function schedulePeopleSearch(){
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(searchPeople,350);
+}
+
 async function searchPeople(){
- const input=$('peopleSearch');if(!input)return;
+ const input=$('peopleSearch');
+ if(!input)return;
+
  const term=input.value.trim().replace(/^@/,'');
- if(term.length<2){$('peopleResults').innerHTML='Введи хотя бы 2 символа.';return}
+
+ if(term.length<2){
+  $('peopleResults').innerHTML='Введи хотя бы 2 символа.';
+  return;
+ }
+
  const safe=term.replace(/[,%()]/g,' ').trim();
- const {data,error}=await db.from('profiles').select('*').or(`display_name.ilike.%${safe}%,username.ilike.%${safe}%`).neq('id',currentUser.id).limit(30);
- if(error){$('peopleResults').innerHTML=esc(error.message);return}
- if(!data?.length){$('peopleResults').innerHTML='<div class="empty">Никого не нашли. Попробуй другое имя.</div>';return}
+
+ const {data,error}=await db.from('profiles')
+  .select('*')
+  .or(`display_name.ilike.%${safe}%,username.ilike.%${safe}%`)
+  .neq('id',currentUser.id)
+  .limit(30);
+
+ if(error){
+  $('peopleResults').innerHTML=esc(error.message);
+  return;
+ }
+
+ if(!data?.length){
+  $('peopleResults').innerHTML='<div class="empty">Никого не нашли. Попробуй другое имя.</div>';
+  return;
+ }
+
  $('peopleResults').innerHTML=(await Promise.all(data.map(personHTML))).join('');
 }
+
 async function personHTML(profile,showAction=true){
  const url=await mediaUrl(profile.avatar_url);
- const avatarHtml=url?`<img class="avatar" src="${esc(url)}" alt="">`:avatar(profile);
- const {data:request}=await db.from('friend_requests').select('*')
+ const avatarHtml=url
+  ?`<img class="avatar" src="${esc(url)}" alt="">`
+  :avatar(profile);
+
+ const {data:request}=await db.from('friend_requests')
+  .select('*')
   .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${currentUser.id})`)
-  .limit(1).maybeSingle();
+  .limit(1)
+  .maybeSingle();
+
  let action='';
+
  if(showAction){
-  if(request?.status==='accepted')action='<span class="badge">Друзья</span>';
-  else if(request?.status==='pending'&&request.sender_id===currentUser.id)action='<span class="badge">Отправлена</span>';
-  else if(request?.status==='pending')action=`<button class="btn small" onclick="respondRequest('${request.id}','accepted')">Принять</button>`;
-  else action=`<button class="btn small" onclick="sendFriendRequest('${profile.id}')">Добавить</button>`;
+  if(request?.status==='accepted'){
+   action='<span class="badge">Друзья</span>';
+  }else if(request?.status==='pending'&&request.sender_id===currentUser.id){
+   action='<span class="badge">Отправлена</span>';
+  }else if(request?.status==='pending'){
+   action=`<button class="btn small" type="button" onclick="respondRequest('${request.id}','accepted')">Принять</button>`;
+  }else{
+   action=`<button class="btn small" type="button" onclick="sendFriendRequest('${profile.id}')">Добавить</button>`;
+  }
  }
- return `<div class="person-row">${avatarHtml}<div class="person-info">
-  <div class="person-name">${esc(profile.display_name)}</div><small class="muted">@${esc(profile.username)}</small>
-  </div><button class="btn light small" onclick="openProfile('${profile.id}')">Профиль</button>${action}</div>`;
+
+ return `<div class="person-row">
+  ${avatarHtml}
+  <div class="person-info">
+   <div class="person-name">${esc(profile.display_name)}</div>
+   <small class="muted">@${esc(profile.username)}</small>
+  </div>
+  <button class="btn light small" type="button" onclick="openProfile('${profile.id}')">Профиль</button>
+  ${action}
+ </div>`;
 }
+
 async function sendFriendRequest(receiverId){
- const {data:existing,error:findError}=await db.from('friend_requests').select('*')
+ const {data:existing,error:findError}=await db.from('friend_requests')
+  .select('*')
   .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${receiverId}),and(sender_id.eq.${receiverId},receiver_id.eq.${currentUser.id})`)
-  .limit(1).maybeSingle();
- if(findError){toast(findError.message);return}
- if(existing){
-  if(existing.status==='accepted'){toast('Вы уже друзья');return}
-  if(existing.status==='pending'){toast('Заявка уже существует');return}
-  toast('Эта заявка уже была отклонена.');return;
+  .limit(1)
+  .maybeSingle();
+
+ if(findError){
+  toast(findError.message);
+  return;
  }
- const {error}=await db.from('friend_requests').insert({sender_id:currentUser.id,receiver_id:receiverId});
- if(error){toast(error.message);return}
+
+ if(existing){
+  if(existing.status==='accepted'){
+   toast('Вы уже друзья');
+  }else if(existing.status==='pending'){
+   toast('Заявка уже существует');
+  }else{
+   toast('Эта заявка уже была отклонена.');
+  }
+  return;
+ }
+
+ const {error}=await db.from('friend_requests').insert({
+  sender_id:currentUser.id,
+  receiver_id:receiverId
+ });
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
  await addNotification(receiverId,'friend_request','Отправил(а) тебе заявку в друзья');
- toast('Заявка отправлена!');if(currentPage==='people')searchPeople();
+ toast('Заявка отправлена!');
+
+ if(currentPage==='people')searchPeople();
 }
+
 async function addNotification(userId,type,message){
  if(userId===currentUser.id)return;
- const {error}=await db.from('notifications').insert({user_id:userId,actor_id:currentUser.id,type,message});
+
+ const {error}=await db.from('notifications').insert({
+  user_id:userId,
+  actor_id:currentUser.id,
+  type,
+  message
+ });
+
  if(error)console.warn('Notification:',error.message);
 }
 
 /* FRIENDS */
+
 async function renderFriends(){
- setMain('<div class="panel"><div class="panel-title">👥 Мои друзья</div><div id="friendsList">Загрузка...</div></div><div class="panel"><div class="panel-title">📨 Заявки в друзья</div><div id="friendRequests">Загрузка...</div></div>');
- const {data:friendData,error}=await db.from('friend_requests').select('*').eq('status','accepted').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
- if(error){$('friendsList').textContent=error.message;return}
- const ids=(friendData||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id);
+ setMain(`
+  <div class="panel">
+   <div class="panel-title">👥 Мои друзья</div>
+   <div id="friendsList">Загрузка...</div>
+  </div>
+  <div class="panel">
+   <div class="panel-title">📨 Заявки в друзья</div>
+   <div id="friendRequests">Загрузка...</div>
+  </div>`);
+
+ const {data:friendData,error}=await db.from('friend_requests')
+  .select('*')
+  .eq('status','accepted')
+  .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+
+ if(error){
+  $('friendsList').textContent=error.message;
+  return;
+ }
+
+ const ids=(friendData||[]).map(request=>
+  request.sender_id===currentUser.id?request.receiver_id:request.sender_id
+ );
+
  const profiles=await getProfileMap(ids);
- $('friendsList').innerHTML=ids.length?(await Promise.all(ids.map(id=>personHTML(profiles[id],false)))).join(''):'<div class="empty">Пока друзей нет. Найди кого-нибудь! 💜</div>';
- const {data:requests}=await db.from('friend_requests').select('*').eq('receiver_id',currentUser.id).eq('status','pending').order('created_at',{ascending:false});
- const requestProfiles=await getProfileMap((requests||[]).map(r=>r.sender_id));
- $('friendRequests').innerHTML=requests?.length?(await Promise.all(requests.map(async r=>{
-  const p=requestProfiles[r.sender_id];
-  return `<div class="person-row">${avatar(p)}<div class="person-info"><strong>${esc(p?.display_name||'Пользователь')}</strong><small class="muted">@${esc(p?.username||'')}</small></div><button class="btn small" onclick="respondRequest('${r.id}','accepted')">Принять</button><button class="btn danger small" onclick="respondRequest('${r.id}','rejected')">Отклонить</button></div>`;
- }))).join(''):'<div class="empty">Новых заявок нет.</div>';
+
+ $('friendsList').innerHTML=ids.length
+  ?(await Promise.all(ids.map(id=>personHTML(profiles[id],false)))).join('')
+  :'<div class="empty">Пока друзей нет. Найди кого-нибудь! 💜</div>';
+
+ const {data:requests}=await db.from('friend_requests')
+  .select('*')
+  .eq('receiver_id',currentUser.id)
+  .eq('status','pending')
+  .order('created_at',{ascending:false});
+
+ const requestProfiles=await getProfileMap((requests||[]).map(request=>request.sender_id));
+
+ $('friendRequests').innerHTML=requests?.length
+  ?(await Promise.all(requests.map(async request=>{
+    const profile=requestProfiles[request.sender_id];
+
+    return `<div class="person-row">
+     ${avatar(profile)}
+     <div class="person-info">
+      <strong>${esc(profile?.display_name||'Пользователь')}</strong>
+      <small class="muted">@${esc(profile?.username||'')}</small>
+     </div>
+     <button class="btn small" type="button" onclick="respondRequest('${request.id}','accepted')">Принять</button>
+     <button class="btn danger small" type="button" onclick="respondRequest('${request.id}','rejected')">Отклонить</button>
+    </div>`;
+   }))).join('')
+  :'<div class="empty">Новых заявок нет.</div>';
 }
+
 async function respondRequest(id,status){
- const {data:request}=await db.from('friend_requests').select('*').eq('id',id).single();
- const {error}=await db.from('friend_requests').update({status}).eq('id',id);
- if(error){toast(error.message);return}
- if(status==='accepted'&&request)await addNotification(request.sender_id,'friend_accepted','Принял(а) твою заявку в друзья');
- toast(status==='accepted'?'Теперь вы друзья!':'Заявка отклонена');renderFriends();
+ const {data:request}=await db.from('friend_requests')
+  .select('*').eq('id',id).single();
+
+ const {error}=await db.from('friend_requests')
+  .update({status}).eq('id',id);
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ if(status==='accepted'&&request){
+  await addNotification(request.sender_id,'friend_accepted','Принял(а) твою заявку в друзья');
+ }
+
+ toast(status==='accepted'?'Теперь вы друзья!':'Заявка отклонена');
+ renderFriends();
 }
 
 /* PROFILE */
+
 async function renderProfile(userId){
- const {data:profile,error}=await db.from('profiles').select('*').eq('id',userId).single();
- if(error){setMain('<div class="panel">Профиль не найден.</div>');return}
+ const {data:profile,error}=await db.from('profiles')
+  .select('*').eq('id',userId).single();
+
+ if(error){
+  setMain('<div class="panel">Профиль не найден.</div>');
+  return;
+ }
+
  const own=userId===currentUser.id;
- const {count:postsCount}=await db.from('posts').select('*',{count:'exact',head:true}).eq('user_id',userId);
- const {count:friendsCount}=await db.from('friend_requests').select('*',{count:'exact',head:true}).eq('status','accepted').or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
+
+ const {count:postsCount}=await db.from('posts')
+  .select('*',{count:'exact',head:true}).eq('user_id',userId);
+
+ const {count:friendsCount}=await db.from('friend_requests')
+  .select('*',{count:'exact',head:true})
+  .eq('status','accepted')
+  .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
+
  const url=await mediaUrl(profile.avatar_url);
+
  setMain(`<div class="profile-card">
   <div class="profile-banner"></div>
-  <div class="profile-top">${url?`<img class="avatar" src="${esc(url)}" alt="">`:avatar(profile)}<div><h2 style="margin:0">${esc(profile.display_name)}</h2><div class="muted">@${esc(profile.username)}</div></div></div>
+  <div class="profile-top">
+   ${url
+    ?`<img class="avatar" src="${esc(url)}" alt="">`
+    :avatar(profile)}
+   <div>
+    <h2 style="margin:0">${esc(profile.display_name)}</h2>
+    <div class="muted">@${esc(profile.username)}</div>
+   </div>
+  </div>
   <p>${esc(profile.bio||'Пока ничего не рассказал(а) о себе.')}</p>
-  <div class="profile-stats"><span><strong>${postsCount||0}</strong> публикаций</span><span><strong>${friendsCount||0}</strong> друзей</span></div>
+  <div class="profile-stats">
+   <span><strong>${postsCount||0}</strong> публикаций</span>
+   <span><strong>${friendsCount||0}</strong> друзей</span>
+  </div>
   <hr>
-  ${own?'<button class="btn" onclick="navigate(\\'settings\\')">Редактировать профиль</button>':`<button class="btn" onclick="sendFriendRequest('${userId}')">Добавить в друзья</button> <button class="btn light" onclick="startChat('${userId}')">Написать</button>`}
- </div><div id="profilePosts"></div>`);
- const {data:posts}=await db.from('posts').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(30);
- $('profilePosts').innerHTML=posts?.length?(await Promise.all(posts.map(p=>postHTML(p,profile)))).join(''):'<div class="panel empty">Публикаций пока нет.</div>';
+  ${own
+   ?`<button class="btn" type="button" onclick="navigate('settings')">Редактировать профиль</button>`
+   :`<button class="btn" type="button" onclick="sendFriendRequest('${userId}')">Добавить в друзья</button>
+     <button class="btn light" type="button" onclick="startChat('${userId}')">Написать</button>`}
+ </div>
+ <div id="profilePosts"></div>`);
+
+ const {data:posts}=await db.from('posts')
+  .select('*')
+  .eq('user_id',userId)
+  .order('created_at',{ascending:false})
+  .limit(30);
+
+ $('profilePosts').innerHTML=posts?.length
+  ?(await Promise.all(posts.map(post=>postHTML(post,profile)))).join('')
+  :'<div class="panel empty">Публикаций пока нет.</div>';
 }
-function openProfile(id){renderProfile(id)}
+
+function openProfile(id){
+ renderProfile(id);
+}
 
 /* SETTINGS */
+
 async function renderSettings(){
- setMain(`<div class="panel"><div class="panel-title">⚙️ Настройки профиля</div>
-  <label>Имя</label><input id="editDisplay" class="field" value="${esc(myProfile.display_name)}">
-  <label>Username</label><input id="editUsername" class="field" value="${esc(myProfile.username)}">
-  <label>О себе</label><textarea id="editBio" class="field">${esc(myProfile.bio||'')}</textarea>
-  <label>Фотография профиля</label><input id="avatarFile" type="file" accept="image/*" class="field">
-  <button class="btn" onclick="saveProfile()">Сохранить</button>
+ setMain(`<div class="panel">
+  <div class="panel-title">⚙️ Настройки профиля</div>
+  <label>Имя</label>
+  <input id="editDisplay" class="field" value="${esc(myProfile.display_name)}">
+  <label>Username</label>
+  <input id="editUsername" class="field" value="${esc(myProfile.username)}">
+  <label>О себе</label>
+  <textarea id="editBio" class="field">${esc(myProfile.bio||'')}</textarea>
+  <label>Фотография профиля</label>
+  <input id="avatarFile" type="file" accept="image/*" class="field">
+  <button class="btn" type="button" onclick="saveProfile()">Сохранить</button>
  </div>`);
 }
+
 async function saveProfile(){
  const display_name=$('editDisplay').value.trim();
  const username=$('editUsername').value.trim().replace(/^@/,'').toLowerCase();
  const bio=$('editBio').value.trim();
- if(!display_name||!username){toast('Имя и username обязательны');return}
- if(!/^[a-z0-9_.]{3,24}$/.test(username)){toast('Неправильный username');return}
- let avatar_url=myProfile.avatar_url;const file=$('avatarFile').files[0];
- if(file){
-  if(!file.type.startsWith('image/')||file.size>8*1024*1024){toast('Выбери фото до 8 МБ');return}
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
-  avatar_url=`${currentUser.id}/avatar-${crypto.randomUUID()}.${ext}`;
-  const upload=await db.storage.from('user-media').upload(avatar_url,file,{contentType:file.type});
-  if(upload.error){toast(upload.error.message);return}
+
+ if(!display_name||!username){
+  toast('Имя и username обязательны');
+  return;
  }
- const {data,error}=await db.from('profiles').update({display_name,username,bio,avatar_url}).eq('id',currentUser.id).select().single();
- if(error){toast(error.message);return}
- myProfile=data;await updateTopBar();toast('Профиль обновлён!');renderProfile(currentUser.id);
+
+ if(!/^[a-z0-9_.]{3,24}$/.test(username)){
+  toast('Неправильный username');
+  return;
+ }
+
+ let avatar_url=myProfile.avatar_url;
+ const file=$('avatarFile').files[0];
+
+ if(file){
+  if(!file.type.startsWith('image/')||file.size>8*1024*1024){
+   toast('Выбери фото до 8 МБ');
+   return;
+  }
+
+  const ext=(file.name.split('.').pop()||'jpg')
+   .toLowerCase().replace(/[^a-z0-9]/g,'');
+
+  avatar_url=`${currentUser.id}/avatar-${crypto.randomUUID()}.${ext}`;
+
+  const upload=await db.storage.from('user-media').upload(avatar_url,file,{
+   contentType:file.type
+  });
+
+  if(upload.error){
+   toast(upload.error.message);
+   return;
+  }
+ }
+
+ const {data,error}=await db.from('profiles')
+  .update({display_name,username,bio,avatar_url})
+  .eq('id',currentUser.id)
+  .select()
+  .single();
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ myProfile=data;
+ await updateTopBar();
+ toast('Профиль обновлён!');
+ renderProfile(currentUser.id);
 }
 
 /* MESSAGES */
+
 async function renderMessages(){
- const {data:rows,error}=await db.from('friend_requests').select('*').eq('status','accepted').or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
- if(error){setMain(`<div class="panel">${esc(error.message)}</div>`);return}
- const ids=(rows||[]).map(r=>r.sender_id===currentUser.id?r.receiver_id:r.sender_id);
+ const {data:rows,error}=await db.from('friend_requests')
+  .select('*')
+  .eq('status','accepted')
+  .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`);
+
+ if(error){
+  setMain(`<div class="panel">${esc(error.message)}</div>`);
+  return;
+ }
+
+ const ids=(rows||[]).map(row=>
+  row.sender_id===currentUser.id?row.receiver_id:row.sender_id
+ );
+
  const profiles=await getProfileMap(ids);
- setMain(`<div class="panel"><div class="panel-title">💌 Сообщения</div>
+
+ setMain(`<div class="panel">
+  <div class="panel-title">💌 Сообщения</div>
   <p class="muted">Переписываться можно с друзьями.</p>
-  <div id="chatPeople">${ids.length?(await Promise.all(ids.map(id=>personHTML(profiles[id],false)))).join(''):'<div class="empty">Сначала найди друзей через раздел «Люди».</div>'}</div>
+  <div id="chatPeople">
+   ${ids.length
+    ?(await Promise.all(ids.map(id=>personHTML(profiles[id],false)))).join('')
+    :'<div class="empty">Сначала найди друзей через раздел «Люди».</div>'}
+  </div>
  </div>`);
 }
+
 async function startChat(userId){
- const {data:profile,error}=await db.from('profiles').select('*').eq('id',userId).single();
- if(error){toast(error.message);return}
- activeChat=userId;activeChatProfile=profile;currentPage='chat';
+ const {data:profile,error}=await db.from('profiles')
+  .select('*').eq('id',userId).single();
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ activeChat=userId;
+ activeChatProfile=profile;
+ currentPage='chat';
+
  setMain(`<div class="panel">
-  <div class="chat-head">${avatar(profile)}<div><strong>${esc(profile.display_name)}</strong><div class="muted">@${esc(profile.username)}</div></div></div>
+  <div class="chat-head">
+   ${avatar(profile)}
+   <div>
+    <strong>${esc(profile.display_name)}</strong>
+    <div class="muted">@${esc(profile.username)}</div>
+   </div>
+  </div>
   <div class="chat-window" id="chatWindow">Загрузка...</div>
-  <div class="search-row"><input id="messageInput" class="field" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="btn" onclick="sendMessage()">➤</button></div>
+  <div class="search-row">
+   <input id="messageInput" class="field" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="btn" type="button" onclick="sendMessage()">➤</button>
+  </div>
  </div>`);
+
  await loadChatMessages();
 }
+
 async function loadChatMessages(){
  if(!activeChat||!$('chatWindow'))return;
- const {data,error}=await db.from('messages').select('*').or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${activeChat}),and(sender_id.eq.${activeChat},receiver_id.eq.${currentUser.id})`).order('created_at',{ascending:true}).limit(100);
- if(error){$('chatWindow').textContent=error.message;return}
- $('chatWindow').innerHTML=data?.length?data.map(m=>`<div class="bubble ${m.sender_id===currentUser.id?'mine':''}">${esc(m.content)}<small>${formatDate(m.created_at)}</small></div>`).join(''):'<div class="empty">Начни разговор! 💜</div>';
+
+ const {data,error}=await db.from('messages')
+  .select('*')
+  .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${activeChat}),and(sender_id.eq.${activeChat},receiver_id.eq.${currentUser.id})`)
+  .order('created_at',{ascending:true})
+  .limit(100);
+
+ if(error){
+  $('chatWindow').textContent=error.message;
+  return;
+ }
+
+ $('chatWindow').innerHTML=data?.length
+  ?data.map(message=>`
+   <div class="bubble ${message.sender_id===currentUser.id?'mine':''}">
+    ${esc(message.content)}
+    <small>${formatDate(message.created_at)}</small>
+   </div>`).join('')
+  :'<div class="empty">Начни разговор! 💜</div>';
+
  $('chatWindow').scrollTop=$('chatWindow').scrollHeight;
 }
+
 async function sendMessage(){
- const input=$('messageInput'),content=input.value.trim();if(!content||!activeChat)return;
- const {error}=await db.from('messages').insert({sender_id:currentUser.id,receiver_id:activeChat,content});
- if(error){toast(error.message);return}
- input.value='';await addNotification(activeChat,'message','Отправил(а) тебе сообщение');await loadChatMessages();
+ const input=$('messageInput');
+ const content=input.value.trim();
+
+ if(!content||!activeChat)return;
+
+ const {error}=await db.from('messages').insert({
+  sender_id:currentUser.id,
+  receiver_id:activeChat,
+  content
+ });
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ input.value='';
+ await addNotification(activeChat,'message','Отправил(а) тебе сообщение');
+ await loadChatMessages();
 }
 
 /* NOTIFICATIONS */
+
 async function renderNotifications(){
- setMain('<div class="panel"><div class="panel-title">🔔 Уведомления</div><div id="noticeList">Загрузка...</div></div>');
- const {data,error}=await db.from('notifications').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
- if(error){$('noticeList').textContent=error.message;return}
- $('noticeList').innerHTML=data?.length?data.map(n=>`<div class="person-row" style="${n.is_read?'opacity:.65':''}">
-  <div class="avatar">🔔</div><div class="person-info"><strong>${esc(n.message)}</strong><small class="muted">${formatDate(n.created_at)}</small></div>
-  ${!n.is_read?`<button class="btn light small" onclick="readNotification('${n.id}')">Прочитано</button>`:''}
- </div>`).join(''):'<div class="empty">Пока уведомлений нет.</div>';
-}
-async function readNotification(id){
- const {error}=await db.from('notifications').update({is_read:true}).eq('id',id);
- if(error){toast(error.message);return}
- loadNotificationCount();renderNotifications();
+ setMain(`<div class="panel">
+  <div class="panel-title">🔔 Уведомления</div>
+  <div id="noticeList">Загрузка...</div>
+ </div>`);
+
+ const {data,error}=await db.from('notifications')
+  .select('*')
+  .eq('user_id',currentUser.id)
+  .order('created_at',{ascending:false})
+  .limit(50);
+
+ if(error){
+  $('noticeList').textContent=error.message;
+  return;
+ }
+
+ $('noticeList').innerHTML=data?.length
+  ?data.map(notification=>`
+   <div class="person-row" style="${notification.is_read?'opacity:.65':''}">
+    <div class="avatar">🔔</div>
+    <div class="person-info">
+     <strong>${esc(notification.message)}</strong>
+     <small class="muted">${formatDate(notification.created_at)}</small>
+    </div>
+    ${!notification.is_read
+     ?`<button class="btn light small" type="button" onclick="readNotification('${notification.id}')">Прочитано</button>`
+     :''}
+   </div>`).join('')
+  :'<div class="empty">Пока уведомлений нет.</div>';
 }
 
-/* SESSION */
-db.auth.onAuthStateChange(async(event,session)=>{
- if(session?.user&&!currentUser)await openAccount(session.user);
- if(!session?.user&&currentUser){
-  currentUser=null;myProfile=null;
-  $('app').classList.add('hidden');$('landing').classList.remove('hidden');
+async function readNotification(id){
+ const {error}=await db.from('notifications')
+  .update({is_read:true})
+  .eq('id',id);
+
+ if(error){
+  toast(error.message);
+  return;
  }
-});
-(async()=>{
- const {data}=await db.auth.getSession();
- if(data.session)await openAccount(data.session.user);
+
+ loadNotificationCount();
+ renderNotifications();
+}
+
+/* INITIAL SESSION */
+
+(async function init(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  if(data.session){
+   await openAccount(data.session.user);
+  }
+ }catch(error){
+  console.error(error);
+  toast('Не удалось проверить сессию: '+error.message);
+ }
 })();
 </script>
 </body>
